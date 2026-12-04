@@ -35,7 +35,16 @@ const hasPhoto = existsSync(new URL('../../public/images/group-photo.jpg', impor
       {
         hasPhoto ? (
           <figure class="photo-frame photo-frame--photo">
-            <img src="/images/group-photo.jpg" alt="The team behind the Haat of the Peepal" />
+            <picture>
+              <source srcset="/images/group-photo.avif" type="image/avif" />
+              <img
+                src="/images/group-photo.jpg"
+                alt="The team behind the Haat of the Peepal"
+                width="1080"
+                height="1078"
+                decoding="async"
+              />
+            </picture>
             <figcaption>The team behind the haat.</figcaption>
           </figure>
         ) : (

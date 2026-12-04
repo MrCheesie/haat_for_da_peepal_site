@@ -1051,10 +1051,13 @@ input:focus {
   overflow: hidden;
 }
 
+.photo-frame--photo picture {
+  display: block;
+}
+
 .photo-frame--photo img {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  height: auto;
 }
 
 .photo-frame figcaption {
