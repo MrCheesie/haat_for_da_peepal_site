@@ -1,11 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import { existsSync } from 'node:fs';
-
-// Drop the team photo in at public/images/group-photo.jpg (or .avif/.webp) and it appears here.
-const hasPhoto = existsSync(new URL('../../public/images/group-photo.jpg', import.meta.url)) || 
-                 existsSync(new URL('../../public/images/group-photo.avif', import.meta.url)) ||
-                 existsSync(new URL('../../public/images/group-photo.webp', import.meta.url));
 ---
 
 <Base
@@ -34,31 +28,19 @@ const hasPhoto = existsSync(new URL('../../public/images/group-photo.jpg', impor
         </p>
       </div>
 
-      {
-        hasPhoto ? (
-          <figure class="photo-frame photo-frame--photo">
-            <picture>
-              <source srcset="/images/group-photo.avif" type="image/avif" />
-              <img
-                src="/images/group-photo.jpg"
-                alt="The team behind the Haat of the Peepal"
-                width="1080"
-                height="1078"
-                decoding="async"
-              />
-            </picture>
-            <figcaption>The team behind the haat.</figcaption>
-          </figure>
-        ) : (
-          <figure class="photo-frame">
-            <div>
-              <strong>Group photo goes here</strong>
-              The team behind the haat. Drop the photo in at
-              <code>public/images/group-photo.jpg</code> and it will slot in.
-            </div>
-          </figure>
-        )
-      }
+      <figure class="photo-frame photo-frame--photo">
+        <picture>
+          <source srcset="/images/group-photo.avif" type="image/avif" />
+          <img
+            src="/images/group-photo.jpg"
+            alt="The team behind the Haat of the Peepal"
+            width="1080"
+            height="1078"
+            decoding="async"
+          />
+        </picture>
+        <figcaption>The team behind the haat.</figcaption>
+      </figure>
 
       <div class="card-grid">
         <article class="card">
