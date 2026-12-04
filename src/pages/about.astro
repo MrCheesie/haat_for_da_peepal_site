@@ -2,8 +2,10 @@
 import Base from '../layouts/Base.astro';
 import { existsSync } from 'node:fs';
 
-// Drop the team photo in at public/images/group-photo.jpg and it appears here.
-const hasPhoto = existsSync(new URL('../../public/images/group-photo.jpg', import.meta.url));
+// Drop the team photo in at public/images/group-photo.jpg (or .avif/.webp) and it appears here.
+const hasPhoto = existsSync(new URL('../../public/images/group-photo.jpg', import.meta.url)) || 
+                 existsSync(new URL('../../public/images/group-photo.avif', import.meta.url)) ||
+                 existsSync(new URL('../../public/images/group-photo.webp', import.meta.url));
 ---
 
 <Base
