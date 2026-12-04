@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import BookingFlow from '../components/BookingFlow.tsx';
+import { CONTACT_EMAILS, CONTACT_NUMBERS, SITE, WHEN_WHERE } from '../config';
+---
+
+<Base
+  title="Haat of the Peepal — book a table at the MGIS fair"
+  description={SITE.tagline}
+>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <p class="eyebrow">MGIS · student-run fair</p>
+        <h1><a href="/why-haat">Haat</a> of the Peepal</h1>
+        <p class="hero-lede">
+          One tree, one afternoon, and a whole school's worth of stalls. Book a table on our map,
+          sell what you make, and help us raise the money to redesign a space at school.
+        </p>
+        <div class="hero-meta">
+          <span>{WHEN_WHERE.date} · {WHEN_WHERE.time}</span>
+          <span>{WHEN_WHERE.place}</span>
+          <span>Tables from ₹550</span>
+        </div>
+      </div>
+      <div class="hero-art">
+        <picture>
+          <source srcset="/images/peepal.avif" type="image/avif" />
+          <source srcset="/images/peepal.webp" type="image/webp" />
+          <img
+            src="/images/peepal.jpg"
+            alt="Illustration of a peepal tree shading market stalls in mustard, olive and dusty rose"
+            width="1184"
+            height="880"
+            decoding="async"
+          />
+        </picture>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <BookingFlow
+      client:load
+      contactNumbers={CONTACT_NUMBERS}
+      contactEmails={CONTACT_EMAILS}
+    />
+    <noscript>
+      <p class="map-status">
+        The map needs JavaScript. Write to
+        <a href={`mailto:${CONTACT_EMAILS[0]}`}>{CONTACT_EMAILS[0]}</a> and we'll hold a table
+        for you.
+      </p>
+    </noscript>
+  </div>
+
+  <section class="page">
+    <div class="wrap">
+      <p class="eyebrow">How the haat works</p>
+      <h2>Three ways to spend the afternoon</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Sell something</h3>
+          <p>
+            Cupcakes, bookmarks, prints, games — if you can set it on a table, you can sell it.
+            Tables come small, medium or big.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Take a table with friends</h3>
+          <p>
+            Big tables fit a whole spread. Split the price, split the work, and bring the whole
+            group along.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Just come along</h3>
+          <p>
+            Wander the stalls, play the games at G2, watch a film in the AV room and grab something
+            from the café. The more people through the gate, the better.
+          </p>
+        </article>
+      </div>
+      <div class="card-grid">
+        <article class="card">
+          <h3>For the school</h3>
+          <p>
+            Every table sold goes straight into the fund to redesign a space at MGIS.
+            <a href="/about">Read why we're doing this</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Not sure how it works?</h3>
+          <p>
+            <a href="/help">The help page</a> has the answers, plus the numbers to call about
+            payment.
+          </p>
+        </article>
+        <article class="card">
+          <h3>What's a haat?</h3>
+          <p>
+            <a href="/why-haat">A haat is a market</a> — the weekly kind, under a tree, with
+            everyone's best work on the tables.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</Base>

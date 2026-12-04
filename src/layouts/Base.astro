@@ -1,0 +1,72 @@
+---
+import '../styles/global.css';
+import { WHEN_WHERE_LINE } from '../config';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+
+const nav = [
+  { href: '/', label: 'The map' },
+  { href: '/about', label: 'About' },
+  { href: '/help', label: 'Help' },
+  { href: '/credits', label: 'Credits' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fbf7ec" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <p class="brand">
+          <i class="brand-mark" aria-hidden="true"></i>
+          <a href="/why-haat" title="What is a Haat?">Haat</a>
+          <span class="brand-mid">of the</span>
+          <a href="/">Peepal</a>
+        </p>
+        <nav class="site-nav" aria-label="Main">
+          {
+            nav.map((item) => (
+              <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          <strong>Haat of the Peepal</strong> · {WHEN_WHERE_LINE}. Every rupee goes to redesigning a
+          space at school.
+        </p>
+        <p>
+          <a href="/about">Why we're doing this</a> · <a href="/help">Help</a> ·
+          <a href="/why-haat">Why a haat?</a> · <a href="/credits">Credits</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

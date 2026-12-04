@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import { CONTACT_EMAILS, CONTACT_NUMBERS } from '../config';
+---
+
+<Base
+  title="Help — Haat of the Peepal"
+  description="FAQs and who to contact about the Haat of the Peepal."
+>
+  <section class="page">
+    <div class="narrow">
+      <p class="eyebrow">Help</p>
+      <h1>Questions, answered</h1>
+      <p class="lede">
+        Everything about booking a table, paying for it, and what happens if plans change. If your
+        question isn't here, the numbers and emails at the bottom reach a real person.
+      </p>
+
+      <div class="faq">
+        <details>
+          <summary>How do I book a table?</summary>
+          <p>
+            Go to the <a href="/#book">map</a>, enter your email, choose a small, medium or big table,
+            then tap a spot on the map. Fill in your name, phone number and what you're selling, and
+            the table is held for you. Payment is settled afterwards with one of the contacts
+            below.
+          </p>
+        </details>
+
+        <details>
+          <summary>What do the colours on the map mean?</summary>
+          <p>
+            A pale table is available. A warm yellow table is reserved — someone has claimed it and
+            payment is still pending. A deep berry table is sold out, meaning it's paid for and taken.
+          </p>
+        </details>
+
+        <details>
+          <summary>What's the difference between reserved and sold out?</summary>
+          <p>
+            Reserved means a student has claimed the table but has not completed payment yet. Sold
+            out means the table is paid for. Either way you can't book it — pick another table in
+            the same area, or a different area.
+          </p>
+        </details>
+
+        <details>
+          <summary>How much does a table cost?</summary>
+          <p>
+            Prices depend on the area and the size of the table. Base prices are ₹500 for small, ₹800
+            for medium and ₹900 for big, plus ₹50–₹150 depending on the zone. Once you choose a
+            table size, the prices appear on the map.
+          </p>
+        </details>
+
+        <details>
+          <summary>How do I pay?</summary>
+          <p>
+            Contact one of the numbers or emails below, mention your table number, and we'll send
+            the payment details. Your table stays reserved until payment is made.
+          </p>
+        </details>
+
+        <details>
+          <summary>Can I get a refund or move tables?</summary>
+          <p>
+            Get in touch with us as early as you can — before the fair — and we'll do our best to
+            move you to another table or sort things out. Once a table is paid for it is sold out
+            on the map.
+          </p>
+        </details>
+
+        <details>
+          <summary>Can I share a table with a friend?</summary>
+          <p>
+            Yes. A big table fits a whole spread, and as many people as you like can share the
+            cost. The table is booked under one name and one email, so decide who registers.
+          </p>
+        </details>
+
+        <details>
+          <summary>What can I sell?</summary>
+          <p>
+            Anything you make, bake, grow, draw or play. Food, crafts, games, second-hand books,
+            activities — if it belongs on a table at a school fair, it belongs here.
+          </p>
+        </details>
+
+        <details>
+          <summary>When and where is the haat?</summary>
+          <p>
+            On the MGIS grounds, under the peepal tree. Watch this space and your email — the
+            date and timings are announced to everyone who books a table first.
+          </p>
+        </details>
+      </div>
+
+      <div class="contact-block">
+        <h3>Still stuck?</h3>
+        <p>Talk to us about payments, tables or anything else:</p>
+        <ul>
+          {CONTACT_EMAILS.map((email) => (
+            <li>
+              <a href={`mailto:${email}`}>{email}</a>
+            </li>
+          ))}
+          {CONTACT_NUMBERS.map((number) => (
+            <li>
+              <a href={`https://wa.me/${number.replace(/[^\d]/g, '')}`} target="_blank" rel="noreferrer">
+                {number}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import { existsSync } from 'node:fs';
+
+// Drop the team photo in at public/images/group-photo.jpg and it appears here.
+const hasPhoto = existsSync(new URL('../../public/images/group-photo.jpg', import.meta.url));
+---
+
+<Base
+  title="Why we're doing this — Haat of the Peepal"
+  description="A student-run fair at MGIS, raising funds to redesign a space at school."
+>
+  <section class="page">
+    <div class="narrow">
+      <p class="eyebrow">Why we're doing this</p>
+      <h1>To redesign a space at our school</h1>
+      <p class="lede">
+        The Haat of the Peepal is a fundraiser. Every table booked, every brownie sold and every
+        game played goes towards one thing: rethinking a space at MGIS so it serves the people who
+        use it better.
+      </p>
+
+      <div class="prose">
+        <p>
+          Schools are made of spaces we walk through every day without really seeing them. A corner
+          that collects bags. A stretch of wall nobody stops at. A patch that could be somewhere to
+          sit, to talk, to work, or just to breathe between periods. We think there is one space at
+          MGIS that could do far more than it does — and we think the school itself should help
+          decide what it becomes.
+        </p>
+        <p>
+          So we are doing what students do best: making something out of nothing. A haat — a market —
+          under a tree, where people from the MGIS community sell what they have made, bring games to
+          play, and turn an ordinary afternoon into a fund. The money raised gets us the materials,
+          the furniture and the help to redesign that space properly. The conversations start there.
+        </p>
+        <p>
+          The tables are deliberately cheap to start at ₹550, because the point is not to run a
+          business. The point is to get as many people as possible to take part. If you have a
+          handmade anything, a game worth playing, or simply a free afternoon, there is a place for
+          you at the haat.
+        </p>
+      </div>
+
+      {
+        hasPhoto ? (
+          <figure class="photo-frame photo-frame--photo">
+            <img src="/images/group-photo.jpg" alt="The team behind the Haat of the Peepal" />
+            <figcaption>The team behind the haat.</figcaption>
+          </figure>
+        ) : (
+          <figure class="photo-frame">
+            <div>
+              <strong>Group photo goes here</strong>
+              The team behind the haat. Drop the photo in at
+              <code>public/images/group-photo.jpg</code> and it will slot in.
+            </div>
+          </figure>
+        )
+      }
+
+      <div class="card-grid">
+        <article class="card">
+          <h3>The short version</h3>
+          <p>
+            A student fair, one afternoon, all proceeds to redesigning a space at MGIS. Tables from
+            ₹550 — small, medium and big.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Who runs it</h3>
+          <p>
+            Students of MGIS, for the MGIS community. Made by Alris Dhanwani, idea by Vraj Shah.
+            <a href="/credits">Full credits</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>How to take part</h3>
+          <p>
+            <a href="/#book">Book a table on the map</a>, or come along and wander the stalls.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</Base>
