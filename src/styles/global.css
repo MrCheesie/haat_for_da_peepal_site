@@ -987,6 +987,40 @@ input:focus {
   margin-top: 2.2rem;
 }
 
+.haat-quote {
+  margin: 1.5rem 0 0;
+  padding: 1.5rem 1.75rem;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--marigold);
+  box-shadow: var(--shadow);
+}
+
+.haat-quote blockquote {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.12rem, 2vw, 1.35rem);
+  line-height: 1.6;
+  color: var(--olive);
+}
+
+.haat-quote-source {
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.haat-quote-source p {
+  margin: 0;
+}
+
+.haat-quote-source p + p {
+  margin-top: 0.25rem;
+}
+
 .lede {
   font-family: var(--serif);
   font-size: clamp(1.2rem, 2.4vw, 1.55rem);
