@@ -100,12 +100,15 @@ import { CONTACT_EMAILS, CONTACT_NUMBERS } from '../config';
       <div class="contact-block">
         <h3>Stuck?</h3>
         <p>Talk to us about payments, tables or anything else:</p>
+        
         <ul>
+            <!--
           {CONTACT_EMAILS.map((email) => (
             <li>
               <a href={`mailto:${email}`}>{email}</a>
             </li>
-          ))}
+            ))}
+            -->
           {CONTACT_NUMBERS.map((number) => (
             <li>
               <a href={`https://wa.me/${number.replace(/[^\d]/g, '')}`} target="_blank" rel="noreferrer">

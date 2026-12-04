@@ -255,6 +255,20 @@ img {
   object-fit: cover;
 }
 
+.hero-art--logo {
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  max-width: 320px;
+  margin-inline: auto;
+}
+
+.hero-art--logo img {
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  padding: 1rem;
+  background: var(--paper);
+}
+
 /* ---------- booking ---------- */
 
 .booking {

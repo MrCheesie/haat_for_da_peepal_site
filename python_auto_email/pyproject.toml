@@ -1,0 +1,17 @@
+[project]
+name = "python-auto-email"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Alris Dhanwani", email = "alrisdhanwani@protonmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+python-auto-email = "python_auto_email:main"
+
+[build-system]
+requires = ["uv_build>=0.12.24,<0.13.0"]
+build-backend = "uv_build"
