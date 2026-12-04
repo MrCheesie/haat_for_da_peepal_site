@@ -64,7 +64,16 @@ def fetch_all_records() -> List[Dict[str, Any]]:
         if "list" in data:
             page_records = data["list"]
         elif "records" in data:
-            page_records = [r.get("fields", {}) for r in data["records"]]
+            # v3 API: records have id at top level, fields nested
+            page_records = []
+            for r in data["records"]:
+                fields = r.get("fields", {})
+                # Include the record ID
+                if "id" in r:
+                    fields["_nocodb_id"] = r["id"]
+                elif "Id" in r:
+                    fields["_nocodb_id"] = r["Id"]
+                page_records.append(fields)
         else:
             page_records = []
 
@@ -86,6 +95,7 @@ def update_record(record_id: str, updates: Dict[str, Any]) -> bool:
     payload = {"id": record_id, "fields": updates}
     response = requests.patch(base_url, headers=HEADERS, json=payload)
     if response.ok:
+        print(f"Updated record {record_id}: {updates}")
         return True
     else:
         print(f"Failed to update record {record_id}: {response.text}")
@@ -290,7 +300,8 @@ def process_records(records: List[Dict[str, Any]]) -> None:
         price = record.get("price") or record.get("Price")
         state = normalize_state(record.get("state") or record.get("State"))
         email_status = normalize_email_status(record.get("has_owner_been_emailed") or record.get("Has Owner Been Emailed"))
-        record_id = record.get("Id") or record.get("ID") or record.get("id") or record.get("table_id")
+        # Use the NocoDB internal record ID (v3 puts it at top level, we extracted it as _nocodb_id)
+        record_id = record.get("_nocodb_id")
 
         if not owner_email:
             continue
