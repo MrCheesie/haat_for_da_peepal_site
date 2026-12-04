@@ -264,9 +264,10 @@ img {
 
 .hero-art--logo img {
   aspect-ratio: 1 / 1;
-  object-fit: contain;
-  padding: 1rem;
-  background: var(--paper);
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
 }
 
 /* ---------- booking ---------- */
