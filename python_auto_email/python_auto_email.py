@@ -295,7 +295,9 @@ def process_records(records: List[Dict[str, Any]]) -> None:
         owner_email = record.get("owner_email") or record.get("Owner Email")
         owner_name = record.get("owner_name") or record.get("Owner Name") or "Stall Owner"
         location = record.get("location") or record.get("Location") or "TBD"
-        size = record.get("size") or record.get("Size") or "small"
+        # NocoDB stores size as 0=small, 1=medium, 2=large
+        size_raw = record.get("size") or record.get("Size") or 0
+        size = {0: "small", 1: "medium", 2: "large"}.get(int(size_raw), "small")
         selling = record.get("owner_selling_what") or record.get("Owner Selling What") or "Items"
         price = record.get("price") or record.get("Price")
         state = normalize_state(record.get("state") or record.get("State"))

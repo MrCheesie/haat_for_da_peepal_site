@@ -54,6 +54,8 @@ export interface Area {
   label: { x: number; y: number; text: string; anchor?: 'start' | 'middle' | 'end' };
   blocks: Block[];
   note?: string;
+  /** Whether tables in this area can be booked. Default true. */
+  bookable?: boolean;
 }
 
 export const AREAS: Area[] = [
@@ -96,6 +98,7 @@ export const AREAS: Area[] = [
       { x: 248, y: 420, w: 23, h: 46 },
       { x: 250, y: 477, w: 25, h: 61 },
     ],
+    bookable: false,
   },
   {
     code: 'H1',
@@ -407,6 +410,7 @@ const INNER_GAP = 2;
 function buildSlots(): Slot[] {
   const slots: Slot[] = [];
   AREAS.forEach((area, areaIndex) => {
+    if (area.bookable === false) return;
     let index = 0;
     for (const block of area.blocks) {
       const horizontal = block.w >= block.h;

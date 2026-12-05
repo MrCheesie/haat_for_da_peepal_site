@@ -233,26 +233,29 @@ export default function FairMap({
             <polygon points={ZONES.games} class="zone zone--ground zone--games" />
 
             {/* Clickable bookable areas */}
-            {AREAS.map((area) => (
-              <polygon
-                key={area.code}
-                points={area.polygon}
-                class={`zone zone--hit ${ZONE_CLASS[area.kind]} ${selectedArea === area.code ? 'zone--active' : ''}`}
-                role="button"
-                tabIndex={0}
-                aria-label={`${area.code}, ${area.name}. See tables in this area`}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  handleAreaClick(area.code);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    handleAreaClick(area.code);
-                  }
-                }}
-              />
-            ))}
+            {AREAS.map((area) => {
+              const isBookable = area.bookable !== false;
+              return (
+                <polygon
+                  key={area.code}
+                  points={area.polygon}
+                  class={`zone zone--hit ${ZONE_CLASS[area.kind]} ${selectedArea === area.code ? 'zone--active' : ''} ${!isBookable ? 'zone--nonbookable' : ''}`}
+                  role={isBookable ? 'button' : 'img'}
+                  tabIndex={isBookable ? 0 : -1}
+                  aria-label={`${area.code}, ${area.name}${!isBookable ? ' (Reserved)' : ''}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    if (isBookable) handleAreaClick(area.code);
+                  }}
+                  onKeyDown={(event) => {
+                    if ((event.key === 'Enter' || event.key === ' ') && isBookable) {
+                      event.preventDefault();
+                      handleAreaClick(area.code);
+                    }
+                  }}
+                />
+              );
+            })}
 
             {/* Non-bookable blush rooms (10, 11, 12, etc.) */}
             {BLOCKED.map((room, idx) => (
