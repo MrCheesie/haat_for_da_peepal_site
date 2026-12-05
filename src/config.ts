@@ -14,7 +14,7 @@ export const CONTACT_EMAILS = ['alrisdotbot@gmail.com', 'alrisdhanwani@gmail.com
 
 export const WHEN_WHERE = {
   date: '24 December',
-  time: '2:00 pm onwards',
+  time: '3:00 pm onwards',
   place: 'MGIS grounds',
 };
 
