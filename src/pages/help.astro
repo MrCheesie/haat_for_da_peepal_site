@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CONTACT_EMAILS, CONTACT_NUMBERS } from '../config';
+import { CONTACT_EMAILS, CONTACT_NUMBERS, CONTACT_NUMBERS_LABEL } from '../config';
 ---
 
 <Base
@@ -114,6 +114,7 @@ import { CONTACT_EMAILS, CONTACT_NUMBERS } from '../config';
               <a href={`https://wa.me/${number.replace(/[^\d]/g, '')}`} target="_blank" rel="noreferrer">
                 {number}
               </a>
+              <span class="contact-label"> ({CONTACT_NUMBERS_LABEL})</span>
             </li>
           ))}
         </ul>

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import BookingFlow from '../components/BookingFlow.tsx';
-import { CONTACT_EMAILS, CONTACT_NUMBERS, SITE, WHEN_WHERE } from '../config';
+import { CONTACT_EMAILS, CONTACT_NUMBERS, CONTACT_NUMBERS_LABEL, SITE, WHEN_WHERE } from '../config';
 ---
 
 <Base
@@ -39,6 +39,7 @@ import { CONTACT_EMAILS, CONTACT_NUMBERS, SITE, WHEN_WHERE } from '../config';
     <BookingFlow
       client:load
       contactNumbers={CONTACT_NUMBERS}
+      contactNumbersLabel={CONTACT_NUMBERS_LABEL}
       contactEmails={CONTACT_EMAILS}
     />
     <noscript>

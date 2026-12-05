@@ -36,8 +36,9 @@ export function buildViews(stalls: PublicStall[], chosenSize: TableSize | null):
   });
 }
 
-export async function fetchStalls(): Promise<{ source: 'nocodb' | 'demo'; stalls: PublicStall[] }> {
-  const response = await fetch('/api/stalls', { headers: { accept: 'application/json' } });
+export async function fetchStalls(origin?: string): Promise<{ source: 'nocodb' | 'demo'; stalls: PublicStall[] }> {
+  const base = origin ?? (typeof window !== 'undefined' ? window.location.origin : '');
+  const response = await fetch(`${base}/api/stalls`, { headers: { accept: 'application/json' } });
   if (!response.ok) throw new Error(`Could not load the map (${response.status})`);
   return response.json();
 }

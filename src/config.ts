@@ -1,14 +1,9 @@
 /**
- * Shared site details. Phone numbers come from PUBLIC_CONTACT_NUMBERS
- * (Vercel environment variable, comma separated). If none are set the
- * payment notice falls back to the emails below.
+ * Shared site details.
  */
-const numbers = (import.meta.env.PUBLIC_CONTACT_NUMBERS ?? '')
-  .split(',')
-  .map((value: string) => value.trim())
-  .filter(Boolean);
+export const CONTACT_NUMBERS = ['+91 8758533647'];
 
-export const CONTACT_NUMBERS: string[] = numbers;
+export const CONTACT_NUMBERS_LABEL = 'Siddhant Chawla, Grade 9 Initiator';
 
 export const CONTACT_EMAILS = ['alrisdotbot@gmail.com', 'alrisdhanwani@gmail.com'];
 

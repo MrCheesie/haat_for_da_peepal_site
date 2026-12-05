@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import AdminMap from '../components/AdminMap';
+import { fetchStalls } from '../lib/layout';
+
+export const prerender = false;
+
+const { source, stalls } = await fetchStalls(Astro.url.origin);
+---
+
+<Base title="Table Numbers — Haat of the Peepal" description="Admin view showing all table numbers with owner details.">
+  <section class="admin-map-page">
+    <header class="admin-header">
+      <h1>Table Numbers</h1>
+      <p class="admin-subtitle">Hover a table to see owner &amp; product. Data: {source === 'nocodb' ? 'NocoDB' : 'demo'}</p>
+    </header>
+    <AdminMap stalls={stalls} />
+  </section>
+  <script>
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'F11') {
+        e.preventDefault();
+        document.documentElement.requestFullscreen?.();
+      }
+    });
+  </script>
+</Base>

@@ -1263,3 +1263,151 @@ input:focus {
     transition: none !important;
   }
 }
+
+/* ---------- admin map (tbno) ---------- */
+
+.admin-map-page {
+  max-width: 100%;
+  padding: 1.5rem;
+}
+
+.admin-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.admin-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}
+
+.admin-subtitle {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.admin-map-shell {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.admin-map-frame {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 200px);
+  min-height: 500px;
+  touch-action: none;
+}
+
+.admin-map-stage {
+  transform-origin: 0 0;
+}
+
+.admin-map-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Stall numbers */
+.stall-number {
+  font-size: 7px;
+  font-weight: 700;
+  fill: var(--ink);
+  pointer-events: none;
+  font-family: var(--mono);
+}
+
+/* Tooltip */
+.admin-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--canvas);
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  white-space: pre;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  font-family: var(--mono);
+}
+
+.admin-tooltip pre {
+  margin: 0;
+}
+
+/* Legend */
+.admin-legend {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  padding: 1rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.legend-free {
+  background: var(--stall-free);
+}
+
+.legend-reserved {
+  background: var(--stall-reserved);
+}
+
+.legend-sold {
+  background: var(--stall-sold);
+}
+
+.legend-blocked {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--blush) 0,
+    var(--blush) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .admin-map-page {
+    padding: 1rem;
+  }
+  .admin-header h1 {
+    font-size: 1.5rem;
+  }
+  .admin-map-frame {
+    height: calc(100vh - 160px);
+  }
+  .stall-number {
+    font-size: 5px;
+  }
+  .admin-legend {
+    gap: 1rem;
+  }
+}

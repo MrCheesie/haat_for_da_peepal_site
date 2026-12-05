@@ -7,6 +7,7 @@ import type { PublicStall, TableSize } from '../lib/types';
 
 interface Props {
   contactNumbers: string[];
+  contactNumbersLabel?: string;
   contactEmails: string[];
 }
 
@@ -15,7 +16,7 @@ const SIZES: TableSize[] = ['small', 'medium', 'large'];
 
 type Status = 'idle' | 'loading' | 'error';
 
-export default function BookingFlow({ contactNumbers, contactEmails }: Props) {
+export default function BookingFlow({ contactNumbers, contactNumbersLabel, contactEmails }: Props) {
   const [stalls, setStalls] = useState<PublicStall[]>([]);
   const [status, setStatus] = useState<Status>('loading');
   const [demo, setDemo] = useState(false);
@@ -248,7 +249,7 @@ export default function BookingFlow({ contactNumbers, contactEmails }: Props) {
                   {formatINR(confirmed.price)}. We have sent a confirmation to <strong>{email}</strong>. It is
                   booked under your name until payment is done.
                 </p>
-                <PaymentNotice numbers={contactNumbers} emails={contactEmails} />
+                <PaymentNotice numbers={contactNumbers} numbersLabel={contactNumbersLabel} emails={contactEmails} />
               </div>
             ) : selected ? (
               <div class="panel-booking">
@@ -330,7 +331,7 @@ export default function BookingFlow({ contactNumbers, contactEmails }: Props) {
                         Cancel
                       </button>
                     </div>
-                    <PaymentNotice numbers={contactNumbers} emails={contactEmails} />
+                    <PaymentNotice numbers={contactNumbers} numbersLabel={contactNumbersLabel} emails={contactEmails} />
                   </form>
                 )}
               </div>
@@ -350,7 +351,7 @@ export default function BookingFlow({ contactNumbers, contactEmails }: Props) {
                   <li>Tap a table, tell us what you are selling, and we hold it for you.</li>
                   <li>Payment is settled with one of the numbers below.</li>
                 </ol>
-                <PaymentNotice numbers={contactNumbers} emails={contactEmails} />
+                <PaymentNotice numbers={contactNumbers} numbersLabel={contactNumbersLabel} emails={contactEmails} />
               </div>
             )}
           </div>
@@ -427,7 +428,7 @@ function AreaPanel({
   );
 }
 
-function PaymentNotice({ numbers, emails }: { numbers: string[]; emails: string[] }) {
+function PaymentNotice({ numbers, numbersLabel, emails }: { numbers: string[]; numbersLabel?: string; emails: string[] }) {
   const links = numbers.length
     ? numbers.map((number) => ({ label: number, href: `https://wa.me/${number.replace(/[^\d]/g, '')}` }))
     : emails.map((email) => ({ label: email, href: `mailto:${email}` }));
@@ -442,6 +443,7 @@ function PaymentNotice({ numbers, emails }: { numbers: string[]; emails: string[
             <a href={link.href} target="_blank" rel="noreferrer">
               {link.label}
             </a>
+            {numbersLabel && index === 0 && <span class="contact-label"> ({numbersLabel})</span>}
           </span>
         ))}
         {links.length > 0 ? ' and we will share the payment details.' : 'us and we will share the payment details.'}
