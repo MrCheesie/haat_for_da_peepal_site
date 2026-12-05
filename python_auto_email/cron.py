@@ -11,7 +11,7 @@ while True:
             check=False
         )
 
-        time.sleep(60)  # wait one minute
+        time.sleep(60 * 5)  # wait 5 minutes
     except subprocess.SubprocessError:
         print("Could not execute program")
     except KeyboardInterrupt:
