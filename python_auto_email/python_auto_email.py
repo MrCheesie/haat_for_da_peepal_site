@@ -49,7 +49,7 @@ THEME_COLORS = {
 CONTACT_NUMBERS = os.getenv("CONTACT_NUMBERS", "+91 7041062902,+91 8758533647").split(",")
 
 
-def fetch_all_records() -> List[Dict[str, Any]]:
+def fetch_all_records() -> list[dict[str, Any]]:
     """Fetch all stall records from NocoDB."""
     records = []
     limit = 100
@@ -183,7 +183,7 @@ def get_email_template(title: str, content: str, contact_info: str = "") -> str:
 
 def build_reserved_email(owner_name: str, table_id: int, location: str, size: str, selling: str, price: Optional[int]) -> tuple[str, str]:
     """Build the 'space reserved' email."""
-    subject = f"Your space at Haat of the Peepal is reserved! (Table #{table_id})"
+    subject = f"Your space at Haat of the Peepal is reserved!"
 
     price_text = f"₹{price:,}" if price else "To be confirmed"
     size_label = {"small": "Small", "medium": "Medium", "large": "Large"}.get(size.lower(), size.capitalize())
@@ -194,10 +194,6 @@ def build_reserved_email(owner_name: str, table_id: int, location: str, size: st
     <p>Great news! Your stall space has been <strong style="color: {THEME_COLORS['olive']};">reserved</strong> for the Haat of the Peepal.</p>
 
     <table role="presentation" cellpadding="0" cellspacing="0" style="width: 100%; margin: 24px 0; border-collapse: collapse;">
-        <tr>
-            <td style="padding: 12px 0; border-bottom: 1px solid {THEME_COLORS['line']}; color: {THEME_COLORS['ink_soft']};">Table Number</td>
-            <td style="padding: 12px 0; border-bottom: 1px solid {THEME_COLORS['line']}; text-align: right; font-weight: 600; color: {THEME_COLORS['olive']};">#{table_id}</td>
-        </tr>
         <tr>
             <td style="padding: 12px 0; border-bottom: 1px solid {THEME_COLORS['line']}; color: {THEME_COLORS['ink_soft']};">Location</td>
             <td style="padding: 12px 0; border-bottom: 1px solid {THEME_COLORS['line']}; text-align: right; font-weight: 600;">{location}</td>
@@ -226,7 +222,7 @@ def build_reserved_email(owner_name: str, table_id: int, location: str, size: st
 
 def build_paid_email(owner_name: str, table_id: int, location: str, size: str, selling: str, price: Optional[int]) -> tuple[str, str]:
     """Build the 'payment confirmed' email."""
-    subject = f"Payment confirmed for your Haat of the Peepal stall (Table #{table_id})"
+    subject = f"Payment confirmed for your Haat of the Peepal stall"
 
     price_text = f"₹{price:,}" if price else "Paid"
     size_label = {"small": "Small", "medium": "Medium", "large": "Large"}.get(size.lower(), size.capitalize())
@@ -237,10 +233,6 @@ def build_paid_email(owner_name: str, table_id: int, location: str, size: str, s
     <p>Excellent! Your payment has been <strong style="color: {THEME_COLORS['olive']};">confirmed</strong>. Your stall is now officially booked for the Haat of the Peepal.</p>
 
     <table role="presentation" cellpadding="0" cellspacing="0" style="width: 100%; margin: 24px 0; border-collapse: collapse;">
-        <tr>
-            <td style="padding: 12px 0; border-bottom: 1px solid {THEME_COLORS['line']}; color: {THEME_COLORS['ink_soft']};">Table Number</td>
-            <td style="padding: 12px 0; border-bottom: 1px solid {THEME_COLORS['line']}; text-align: right; font-weight: 600; color: {THEME_COLORS['olive']};">#{table_id}</td>
-        </tr>
         <tr>
             <td style="padding: 12px 0; border-bottom: 1px solid {THEME_COLORS['line']}; color: {THEME_COLORS['ink_soft']};">Location</td>
             <td style="padding: 12px 0; border-bottom: 1px solid {THEME_COLORS['line']}; text-align: right; font-weight: 600;">{location}</td>
@@ -285,7 +277,7 @@ def normalize_email_status(status: Any) -> str:
     return "false"
 
 
-def process_records(records: List[Dict[str, Any]]) -> None:
+def process_records(records: list[dict[str, Any]]) -> None:
     """Process records and send appropriate emails."""
     for record in records:
         table_id = record.get("table_id") or record.get("Table ID")
@@ -319,6 +311,13 @@ def process_records(records: List[Dict[str, Any]]) -> None:
 
         # Case 2: Paid/bought and email status is 'reserved' (sent reserved email but not paid email)
         elif state == "bought" and email_status == "reserved":
+            subject, html = build_paid_email(owner_name, table_id, location, size, selling, price)
+            if send_email(owner_email, subject, html):
+                if record_id:
+                    update_record(str(record_id), {"has_owner_been_emailed": "paid"})
+
+        # Case 3: Paid/bought but never got reserved email (email_status is false)
+        elif state == "bought" and email_status == "false":
             subject, html = build_paid_email(owner_name, table_id, location, size, selling, price)
             if send_email(owner_email, subject, html):
                 if record_id:
