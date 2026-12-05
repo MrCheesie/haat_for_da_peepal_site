@@ -167,24 +167,20 @@ export default function BookingFlow({ contactNumbers, contactEmails }: Props) {
           <div class="step-body">
             <span class="step-title">Table size</span>
             <p class="step-note">Pick small, medium, or big — any free spot fits your choice.</p>
+            <p class="step-note muted">Pricing is based on the location you select.</p>
             <div class="size-row">
-              {SIZES.map((option) => {
-                const optionViews = buildViews(stalls, option);
-                const cheapest = Math.min(...optionViews.map((view) => view.price));
-                return (
-                  <button
-                    type="button"
-                    key={option}
-                    class={`size-button ${size === option ? 'is-chosen' : ''}`}
-                    onClick={() => chooseSize(option)}
-                    disabled={!emailOk}
-                    aria-pressed={size === option}
-                  >
-                    <strong>{SIZE_LABELS[option]}</strong>
-                    <span>{Number.isFinite(cheapest) ? `from ${formatINR(cheapest)}` : 'see map'}</span>
-                  </button>
-                );
-              })}
+              {SIZES.map((option) => (
+                <button
+                  type="button"
+                  key={option}
+                  class={`size-button ${size === option ? 'is-chosen' : ''}`}
+                  onClick={() => chooseSize(option)}
+                  disabled={!emailOk}
+                  aria-pressed={size === option}
+                >
+                  <strong>{SIZE_LABELS[option]}</strong>
+                </button>
+              ))}
             </div>
             {!emailOk && <p class="step-note muted">Enter your email to unlock sizes.</p>}
           </div>
@@ -197,7 +193,7 @@ export default function BookingFlow({ contactNumbers, contactEmails }: Props) {
             <p class="step-note">
               {size
                 ? 'Tap any available table on the map to reserve it.'
-                : 'Choose a table size and prices will appear on the map.'}
+                : 'Choose a table size above to see available spots.'}
             </p>
             {hint && <p class="field-error">{hint}</p>}
           </div>
@@ -321,7 +317,7 @@ export default function BookingFlow({ contactNumbers, contactEmails }: Props) {
                           onInput={(event) =>
                             setBooking({ ...booking, selling: (event.target as HTMLInputElement).value })
                           }
-                          placeholder="Cupcakes, bookmarks, a game stall…"
+                            placeholder="Handmade jewellery, candles & soap, homemade brownies…"
                         />
                       </label>
                     </div>
