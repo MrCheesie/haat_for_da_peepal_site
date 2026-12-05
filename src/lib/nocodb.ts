@@ -1,4 +1,6 @@
 import type { BookingRequest, PublicStall, StallRecord, TableSize, TableState } from './types';
+import { AREA_BY_CODE } from './map';
+import { priceFor } from './pricing';
 
 /**
  * Server-only NocoDB access. Never import this from a component that ships to
@@ -242,10 +244,15 @@ export async function reserveTable(
     throw new StallTakenError('That table was just taken.');
   }
 
+  // Calculate price from area adder + base price for size
+  const area = AREA_BY_CODE[fallback.location];
+  const adder = area?.adder ?? 0;
+  const calculatedPrice = priceFor(fallback.size, adder);
+
   const updates: Row = {
     location: existing?.location || fallback.location,
     size: SIZE_TO_NUMBER[fallback.size],
-    price: existing?.price ?? null,
+    price: calculatedPrice,
     state: 'reserved',
     owner_name: booking.name,
     owner_email: booking.email,
