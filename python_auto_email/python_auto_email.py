@@ -21,6 +21,7 @@ NOCODB_URL = os.getenv("NOCODB_URL")
 NOCODB_API_TOKEN = os.getenv("NOCODB_API_TOKEN")
 EMAIL_SENDER = os.getenv("EMAIL_SENDER")
 EMAIL_APP_PASSWORD = os.getenv("EMAIL_APP_PASSWORD")
+CC_EMAILS = [EMAIL_SENDER, "siddhanth.c@mgis.in"]
 
 if not all([NOCODB_URL, NOCODB_API_TOKEN, EMAIL_SENDER, EMAIL_APP_PASSWORD]):
     print("Missing required environment variables")
@@ -102,21 +103,28 @@ def update_record(record_id: str, updates: Dict[str, Any]) -> bool:
         return False
 
 
-def send_email(to_email: str, subject: str, html_body: str) -> bool:
-    """Send an email via SMTP."""
+def send_email(to_email: str, subject: str, html_body: str, cc_emails: list[str] = None) -> bool:
+    """Send an email via SMTP with optional CC."""
     try:
         msg = MIMEMultipart("alternative")
         msg["Subject"] = subject
         msg["From"] = EMAIL_SENDER
         msg["To"] = to_email
+        if cc_emails:
+            msg["Cc"] = ", ".join(cc_emails)
 
         msg.attach(MIMEText(html_body, "html"))
 
+        # Combine To + CC for actual delivery
+        recipients = [to_email]
+        if cc_emails:
+            recipients.extend(cc_emails)
+
         with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
             server.login(EMAIL_SENDER, EMAIL_APP_PASSWORD)
-            server.send_message(msg)
+            server.send_message(msg, to_addrs=recipients)
 
-        print(f"Email sent to {to_email}: {subject}")
+        print(f"Email sent to {to_email}: {subject}" + (f" (CC: {', '.join(cc_emails)})" if cc_emails else ""))
         return True
     except Exception as e:
         print(f"Failed to send email to {to_email}: {e}")
@@ -305,21 +313,21 @@ def process_records(records: list[dict[str, Any]]) -> None:
         # Case 1: Reserved but not emailed yet
         if state == "reserved" and email_status == "false":
             subject, html = build_reserved_email(owner_name, table_id, location, size, selling, price)
-            if send_email(owner_email, subject, html):
+            if send_email(owner_email, subject, html, CC_EMAILS):
                 if record_id:
                     update_record(str(record_id), {"has_owner_been_emailed": "reserved"})
 
         # Case 2: Paid/bought and email status is 'reserved' (sent reserved email but not paid email)
         elif state == "bought" and email_status == "reserved":
             subject, html = build_paid_email(owner_name, table_id, location, size, selling, price)
-            if send_email(owner_email, subject, html):
+            if send_email(owner_email, subject, html, CC_EMAILS):
                 if record_id:
                     update_record(str(record_id), {"has_owner_been_emailed": "paid"})
 
         # Case 3: Paid/bought but never got reserved email (email_status is false)
         elif state == "bought" and email_status == "false":
             subject, html = build_paid_email(owner_name, table_id, location, size, selling, price)
-            if send_email(owner_email, subject, html):
+            if send_email(owner_email, subject, html, CC_EMAILS):
                 if record_id:
                     update_record(str(record_id), {"has_owner_been_emailed": "paid"})
 
