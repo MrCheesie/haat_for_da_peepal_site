@@ -11,7 +11,7 @@ import type { TableSize } from './types';
  */
 export const BASE_PRICES: Record<TableSize, number> = {
   small: 500,
-  medium: 800,
+  medium: 500,
   large: 900,
 };
 

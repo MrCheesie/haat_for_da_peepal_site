@@ -20,7 +20,7 @@ import {
   WHITE_ROOM,
   ZONES,
 } from '../lib/map';
-import type { PublicStall } from '../lib/types';
+import type { StallRecord } from '../lib/types';
 import { formatINR } from '../lib/pricing';
 
 const STATE_FILL: Record<string, string> = {
@@ -39,18 +39,31 @@ const MIN_K = 1;
 const MAX_K = 6;
 
 interface Props {
-  stalls: PublicStall[];
+  rows: StallRecord[];
 }
 
-export default function AdminMap({ stalls }: Props) {
+const SIZE_TEXT: Record<string, string> = { small: 'Small', medium: 'Medium', large: 'Big' };
+
+const STATE_TEXT: Record<string, string> = {
+  available: 'Available',
+  reserved: 'Reserved (payment pending)',
+  bought: 'Sold out / paid',
+};
+
+export default function AdminMap({ rows }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const [camera, setCamera] = useState({ x: 0, y: 0, k: 1 });
   const drag = useRef<{ x: number; y: number; startX: number; startY: number; moved: boolean } | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ distance: number } | null>(null);
-  const [hoveredTable, setHoveredTable] = useState<{ x: number; y: number; label: string } | null>(null);
+  const moved = useRef(false);
+  const candidate = useRef<number | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [pinned, setPinned] = useState<number | null>(null);
+  const detailId = pinned ?? hovered;
+  const detail = detailId === null ? null : rows.find((row) => row.table_id === detailId) ?? null;
 
-  const byId = new Map(stalls.map((stall) => [stall.table_id, stall]));
+  const byId = new Map(rows.map((row) => [row.table_id, row]));
 
   function sizeOfFrame() {
     const el = frame.current;
@@ -91,11 +104,12 @@ export default function AdminMap({ stalls }: Props) {
     });
   }
 
-  function handlePointerDown(event: React.PointerEvent) {
+  function handlePointerDown(event: PointerEvent) {
     if (event.button !== 0) return;
     const { x, y } = event;
     drag.current = { x, y, startX: camera.x, startY: camera.y, moved: false };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    moved.current = false;
+    (event.currentTarget as HTMLDivElement | null)?.setPointerCapture(event.pointerId);
     pointers.current.set(event.pointerId, { x, y });
     if (pointers.current.size === 2) {
       const pts = Array.from(pointers.current.values());
@@ -105,12 +119,13 @@ export default function AdminMap({ stalls }: Props) {
     }
   }
 
-  function handlePointerMove(event: React.PointerEvent) {
+  function handlePointerMove(event: PointerEvent) {
     const { x, y } = event;
     pointers.current.set(event.pointerId, { x, y });
     if (drag.current) {
       drag.current.moved = true;
       const dx = x - drag.current.x;
+      if (Math.abs(dx) + Math.abs(y - drag.current.y) > 3) moved.current = true;
       const dy = y - drag.current.y;
       if (pointers.current.size === 2 && pinch.current) {
         const pts = Array.from(pointers.current.values());
@@ -125,16 +140,21 @@ export default function AdminMap({ stalls }: Props) {
     }
   }
 
-  function handlePointerUp(event: React.PointerEvent) {
+  function handlePointerUp(event: PointerEvent) {
     pointers.current.delete(event.pointerId);
     if (pointers.current.size < 2) pinch.current = null;
     if (drag.current) {
-      event.currentTarget.releasePointerCapture?.(event.pointerId);
+      const tapped = !moved.current ? candidate.current : null;
+      if (tapped !== null) {
+        setPinned((current) => (current === tapped ? null : tapped));
+      }
+      candidate.current = null;
+      (event.currentTarget as HTMLDivElement | null)?.releasePointerCapture?.(event.pointerId);
       drag.current = null;
     }
   }
 
-  function onWheel(event: React.WheelEvent) {
+  function onWheel(event: WheelEvent) {
     event.preventDefault();
     const { deltaY, clientX, clientY } = event;
     const factor = deltaY > 0 ? 0.88 : 1.14;
@@ -313,13 +333,8 @@ export default function AdminMap({ stalls }: Props) {
 
             {/* Bookable tables (3 slots per drawn rectangle) */}
             {SLOTS.map((slot) => {
-              const stall = stalls.find((s) => s.table_id === slot.tableId);
-
-              const state = stall?.state ?? 'available';
-              const owner = stall?.owner_name ?? '—';
-              const selling = stall?.owner_selling_what ?? '—';
-              const price = stall?.price ?? 0;
-              const sizeLabel = stall?.size ? stall.size.charAt(0).toUpperCase() + stall.size.slice(1) : '—';
+              const row = byId.get(slot.tableId);
+              const state = row?.state ?? 'available';
               const cx = slot.x + slot.w / 2;
               const cy = slot.y + slot.h / 2;
               const groupTransform =
@@ -331,18 +346,12 @@ export default function AdminMap({ stalls }: Props) {
                 <g
                   key={slot.tableId}
                   transform={groupTransform}
-                  class="stall"
-                  onMouseEnter={(e) => {
-                    const rect = (e.target as SVGGElement).getBoundingClientRect();
-                    const frameRect = frame.current?.getBoundingClientRect();
-                    if (!frameRect) return;
-                    setHoveredTable({
-                      x: rect.left + rect.width / 2 - frameRect.left,
-                      y: rect.top - frameRect.top,
-                      label: `Table #${slot.tableId}\n${owner}\n${selling}\n${sizeLabel} · ${formatINR(price)}`,
-                    });
+                  class={`stall${detailId === slot.tableId ? ' stall--detail' : ''}`}
+                  onMouseEnter={() => setHovered(slot.tableId)}
+                  onMouseLeave={() => setHovered(null)}
+                  onPointerDown={() => {
+                    candidate.current = slot.tableId;
                   }}
-                  onMouseLeave={() => setHoveredTable(null)}
                 >
                   <rect
                     x={slot.x}
@@ -351,6 +360,8 @@ export default function AdminMap({ stalls }: Props) {
                     height={slot.h}
                     rx={1.5}
                     fill={STATE_FILL[state]}
+                    stroke={detailId === slot.tableId ? 'var(--ink)' : 'none'}
+                    stroke-width={detailId === slot.tableId ? 2.5 : 0}
                   />
                   <text
                     x={cx}
@@ -393,21 +404,56 @@ export default function AdminMap({ stalls }: Props) {
               );
             })}
           </svg>
-
-          {/* Hover tooltip (positioned relative to map-frame) */}
-          {hoveredTable && (
-            <div
-              class="admin-tooltip"
-              style={{
-                left: hoveredTable.x,
-                top: hoveredTable.y,
-                transform: 'translate(-50%, -100%)',
-              }}
-            >
-              <pre>{hoveredTable.label}</pre>
-            </div>
-          )}
         </div>
+
+        {/* Table details: hover previews, click pins */}
+        <aside
+            class={`admin-details${detail ? '' : ' admin-details--empty'}`}
+            onPointerDown={(event) => event.stopPropagation()}
+            onWheel={(event) => event.stopPropagation()}
+          >
+            {detail ? (
+              <>
+                <header class="admin-details-head">
+                  <div>
+                    <strong>Table #{detail.table_id}</strong>
+                    <span class="admin-details-area">{detail.location || '—'}</span>
+                  </div>
+                  <div class="admin-details-actions">
+                    <span class={`admin-state admin-state--${detail.state}`}>
+                      {STATE_TEXT[detail.state] ?? detail.state}
+                    </span>
+                    {pinned !== null && (
+                      <button type="button" class="admin-close" onClick={() => setPinned(null)} aria-label="Close table details">
+                        ×
+                      </button>
+                    )}
+                  </div>
+                </header>
+
+                <dl class="admin-details-list">
+                  <dt>Size</dt>
+                  <dd>{detail.size ? SIZE_TEXT[detail.size] : '—'}</dd>
+                  <dt>Price</dt>
+                  <dd>{detail.price ? formatINR(detail.price) : 'not paid'}</dd>
+                  <dt>Owner</dt>
+                  <dd>{detail.owner_name || '—'}</dd>
+                  <dt>Email</dt>
+                  <dd>{detail.owner_email || '—'}</dd>
+                  <dt>Contact</dt>
+                  <dd>{detail.owner_contact_no || '—'}</dd>
+                  <dt>Selling</dt>
+                  <dd>{detail.owner_selling_what || '—'}</dd>
+                  <dt>Emailed</dt>
+                  <dd>{detail.has_owner_been_emailed ? 'Yes' : 'No'}</dd>
+                </dl>
+
+                <p class="admin-details-hint">Click the table again to unpin.</p>
+              </>
+            ) : (
+              <p class="admin-details-empty">Hover or click a table to see its owner, size, product and payment.</p>
+            )}
+        </aside>
       </div>
 
       <div class="admin-legend">

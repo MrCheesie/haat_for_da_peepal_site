@@ -1,6 +1,6 @@
 import { SLOTS } from './map';
 import { priceFor } from './pricing';
-import type { PublicStall, TableSize, TableState } from './types';
+import type { PublicStall, StallRecord, TableSize, TableState } from './types';
 
 /**
  * Demo data so the site is fully usable before NocoDB keys are in place.
@@ -59,6 +59,39 @@ export function demoStalls(): PublicStall[] {
       price: state === 'bought' ? priceFor(size, slot.adder) : null,
       state,
       owner_selling_what: state === 'available' ? null : SELLING[slot.tableId % SELLING.length],
+    };
+  });
+}
+
+const OWNERS = [
+  'Aarav Mehta',
+  'Diya Shah',
+  'Kabir Nair',
+  'Meera Joshi',
+  'Rohan Patel',
+  'Sana Qureshi',
+  'Veer Desai',
+  'Zoya Khan',
+];
+
+/** Full rows (with owner details) for the admin table view. */
+export function demoRecords(): StallRecord[] {
+  return demoStalls().map((stall) => {
+    const hasOwner = stall.state !== 'available';
+    const owner = OWNERS[stall.table_id % OWNERS.length];
+    return {
+      rowId: stall.table_id,
+      rowKey: 'Id',
+      table_id: stall.table_id,
+      location: stall.location,
+      size: stall.size,
+      price: stall.price,
+      state: stall.state,
+      owner_name: hasOwner ? owner : null,
+      owner_email: hasOwner ? `${owner.split(' ')[0].toLowerCase()}@mgis.school` : null,
+      owner_contact_no: hasOwner ? `+91 98${String(10000000 + stall.table_id * 37).slice(0, 8)}` : null,
+      owner_selling_what: stall.owner_selling_what,
+      has_owner_been_emailed: stall.state === 'bought',
     };
   });
 }

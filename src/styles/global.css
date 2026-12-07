@@ -1323,24 +1323,135 @@ input:focus {
   font-family: var(--mono);
 }
 
-/* Tooltip */
-.admin-tooltip {
+/* Table details card (hover previews, click pins) */
+.admin-details {
   position: absolute;
-  pointer-events: none;
+  left: 0.9rem;
+  bottom: 0.9rem;
   z-index: 100;
-  background: var(--ink);
-  color: var(--canvas);
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.7rem;
-  line-height: 1.4;
-  white-space: pre;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-  font-family: var(--mono);
+  width: min(19rem, calc(100% - 1.8rem));
+  max-height: calc(100% - 1.8rem);
+  overflow: auto;
+  background: #fdf7e6;
+  border: 1px solid var(--olive-soft);
+  border-radius: 10px;
+  padding: 0.85rem 0.95rem;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.16);
+  font-size: 0.86rem;
+  color: var(--ink);
+  pointer-events: auto;
 }
 
-.admin-tooltip pre {
+.admin-details--empty {
+  border-style: dashed;
+  background: rgba(253, 247, 230, 0.92);
+}
+
+.admin-details-empty {
   margin: 0;
+  font-size: 0.82rem;
+  color: var(--olive);
+}
+
+.admin-details-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.admin-details-head strong {
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  display: block;
+}
+
+.admin-details-area {
+  display: block;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+
+.admin-details-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.admin-state {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  background: var(--stall-free);
+  color: var(--olive);
+  white-space: nowrap;
+}
+
+.admin-state--reserved {
+  background: var(--stall-reserved);
+}
+
+.admin-state--bought {
+  background: var(--stall-sold);
+  color: #fdf7e6;
+}
+
+.admin-close {
+  border: 0;
+  background: none;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--olive);
+  padding: 0 0.1rem;
+}
+
+.admin-close:hover {
+  color: var(--berry);
+}
+
+.admin-details-list {
+  display: grid;
+  grid-template-columns: 4.4rem 1fr;
+  gap: 0.24rem 0.5rem;
+  margin: 0;
+}
+
+.admin-details-list dt {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--olive-soft);
+  padding-top: 0.1rem;
+}
+
+.admin-details-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-details-hint {
+  margin: 0.6rem 0 0;
+  font-size: 0.7rem;
+  color: var(--olive-soft);
+}
+
+.stall {
+  cursor: pointer;
+}
+
+.admin-warning {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: var(--berry);
 }
 
 /* Legend */

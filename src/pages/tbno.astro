@@ -1,20 +1,50 @@
 ---
 import Base from '../layouts/Base.astro';
 import AdminMap from '../components/AdminMap';
-import { fetchStalls } from '../lib/layout';
+import { isConfigured, listRecords } from '../lib/nocodb';
+import { demoRecords } from '../lib/demo';
+import type { StallRecord } from '../lib/types';
 
 export const prerender = false;
 
-const { source, stalls } = await fetchStalls(Astro.url.origin);
+let rows: StallRecord[] = [];
+let source: 'nocodb' | 'demo' = 'demo';
+let warning = '';
+
+if (isConfigured) {
+  try {
+    rows = await listRecords();
+    source = 'nocodb';
+  } catch (error) {
+    console.error('[tbno] NocoDB read failed', error);
+    warning = 'NocoDB could not be read, so this is demo data.';
+  }
+}
+
+if (source === 'demo') rows = demoRecords();
+
+const counts = rows.reduce(
+  (acc, row) => {
+    acc[row.state] = (acc[row.state] ?? 0) + 1;
+    return acc;
+  },
+  {} as Record<string, number>,
+);
 ---
 
-<Base title="Table Numbers — Haat of the Peepal" description="Admin view showing all table numbers with owner details.">
+<Base title="Table Numbers — Haat of the Peepal" description="Admin view showing every table number with its owner, size and payment state.">
   <section class="admin-map-page">
     <header class="admin-header">
       <h1>Table Numbers</h1>
-      <p class="admin-subtitle">Hover a table to see owner &amp; product. Data: {source === 'nocodb' ? 'NocoDB' : 'demo'}</p>
+      <p class="admin-subtitle">
+        Hover a table to preview it, click to pin the details. Data: {source === 'nocodb' ? 'NocoDB' : 'demo'} ·
+        {counts.available ?? 0} available ·
+        {counts.reserved ?? 0} reserved ·
+        {counts.bought ?? 0} sold
+      </p>
+      {warning && <p class="admin-warning">{warning}</p>}
     </header>
-    <AdminMap stalls={stalls} />
+    <AdminMap rows={rows} client:load />
   </section>
   <script>
     document.addEventListener('keydown', (e) => {
