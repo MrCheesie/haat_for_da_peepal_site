@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import FairMap from './FairMap';
+import { AcBadge } from './AcMarker';
 import { buildViews, type SlotView } from '../lib/layout';
 import { AREA_BY_CODE } from '../lib/map';
 import { formatINR, SIZE_LABELS } from '../lib/pricing';
@@ -237,6 +238,10 @@ export default function BookingFlow({ contactNumbers, contactNumbersLabel, conta
                 {label}
               </span>
             ))}
+            <span class="legend-item">
+              <AcBadge />
+              Has A/C
+            </span>
             {demo && <span class="legend-item legend-demo">Demo data — connect NocoDB to go live</span>}
           </div>
 

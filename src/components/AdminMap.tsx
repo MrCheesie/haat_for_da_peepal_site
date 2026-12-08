@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
+  AC_ROOMS,
   AREAS,
   AUDI_BRACKET,
   BLOCKED,
@@ -22,12 +23,20 @@ import {
 } from '../lib/map';
 import type { StallRecord } from '../lib/types';
 import { formatINR } from '../lib/pricing';
+import { AcBadge, AcMarker } from './AcMarker';
 
 const STATE_FILL: Record<string, string> = {
   available: 'var(--stall-free)',
   reserved: 'var(--stall-reserved)',
   bought: 'var(--stall-sold)',
 };
+
+/** Tables recorded under the name "sold out" (reserved or paid) are drawn blue. */
+const SOLD_OUT_NAME = /sold\s*out/i;
+
+function isMarkedSoldOut(row: StallRecord | undefined): boolean {
+  return !!row && SOLD_OUT_NAME.test(row.owner_name ?? '');
+}
 
 const ZONE_CLASS: Record<string, string> = {
   students: 'zone--students',
@@ -335,6 +344,7 @@ export default function AdminMap({ rows }: Props) {
             {SLOTS.map((slot) => {
               const row = byId.get(slot.tableId);
               const state = row?.state ?? 'available';
+              const fill = isMarkedSoldOut(row) ? 'var(--admin-soldout)' : STATE_FILL[state];
               const cx = slot.x + slot.w / 2;
               const cy = slot.y + slot.h / 2;
               const groupTransform =
@@ -359,7 +369,7 @@ export default function AdminMap({ rows }: Props) {
                     width={slot.w}
                     height={slot.h}
                     rx={1.5}
-                    fill={STATE_FILL[state]}
+                    fill={fill}
                     stroke={detailId === slot.tableId ? 'var(--ink)' : 'none'}
                     stroke-width={detailId === slot.tableId ? 2.5 : 0}
                   />
@@ -403,6 +413,11 @@ export default function AdminMap({ rows }: Props) {
                 </g>
               );
             })}
+
+            {/* Air-conditioned rooms */}
+            {AC_ROOMS.map((room) => (
+              <AcMarker key={`ac-${room.code}`} x={room.x} y={room.y} />
+            ))}
           </svg>
         </div>
 
@@ -468,6 +483,10 @@ export default function AdminMap({ rows }: Props) {
         <div class="legend-row">
           <span class="legend-swatch legend-blocked" />
           <span>Blocked / Fixed</span>
+          <span class="legend-item">
+            <AcBadge />
+            Has A/C
+          </span>
         </div>
       </div>
     </div>

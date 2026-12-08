@@ -386,6 +386,17 @@ export const LABELS: Array<{
   { text: 'Parking', x: 1250, y: sy(520), angle: 88, anchor: 'middle', variant: 'parking' },
 ];
 
+/** Rooms with air conditioning: shown as a snowflake badge on the map. */
+export const AC_ROOMS: Array<{ /** Which room or area it sits in. */ code: string; x: number; y: number }> = [
+  { code: 'P3', x: 212, y: sy(352) },
+  { code: 'P2', x: 222, y: sy(482) },
+  { code: 'P1', x: 224, y: sy(602) },
+  { code: '10', x: 824, y: sy(348) },
+  { code: '11', x: 404, y: sy(548) },
+  { code: '12', x: 400, y: sy(410) },
+  { code: 'AV', x: 640, y: sy(380) },
+];
+
 export interface Slot {
   /** Stable numeric id, also the `table_id` used in NocoDB. */
   tableId: number;

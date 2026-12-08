@@ -787,6 +787,26 @@ input:focus {
   background: var(--stall-sold);
 }
 
+/* A/C snowflake badge: map marker and legend key */
+.ac-marker {
+  pointer-events: none;
+}
+
+.ac-chip {
+  fill: #7a8ea1;
+}
+
+.ac-flake {
+  stroke: #fffdf6;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.ac-badge {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
 .legend-demo {
   margin-left: auto;
   color: var(--mauve);
@@ -1289,6 +1309,8 @@ input:focus {
 }
 
 .admin-map-shell {
+  /* Tables recorded under the name "sold out" are drawn in this blue */
+  --admin-soldout: #7a8ea1;
   position: relative;
   border: 1px solid var(--line);
   border-radius: 12px;

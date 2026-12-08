@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
+  AC_ROOMS,
   AREAS,
   AUDI_BRACKET,
   BLOCKED,
@@ -22,6 +23,7 @@ import {
 import type { SlotView } from '../lib/layout';
 import { formatINR } from '../lib/pricing';
 import type { TableSize } from '../lib/types';
+import { AcMarker } from './AcMarker';
 
 interface Props {
   views: SlotView[];
@@ -466,6 +468,11 @@ export default function FairMap({
               >
                 {item.text}
               </text>
+            ))}
+
+            {/* Air-conditioned rooms */}
+            {AC_ROOMS.map((room) => (
+              <AcMarker key={`ac-${room.code}`} x={room.x} y={room.y} />
             ))}
           </svg>
         </div>
