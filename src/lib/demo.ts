@@ -56,7 +56,7 @@ export function demoStalls(): PublicStall[] {
       table_id: slot.tableId,
       location: slot.area,
       size,
-      price: state === 'bought' ? priceFor(size, slot.adder) : null,
+      price: state === 'bought' ? priceFor(size, slot.adder, slot.area) : null,
       state,
       owner_selling_what: state === 'available' ? null : SELLING[slot.tableId % SELLING.length],
     };

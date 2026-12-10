@@ -478,8 +478,12 @@ export function slotsForArea(areaCode: string): Slot[] {
 }
 
 /** Full price list for info panels. */
-export function priceRange(adder: number, sizes: TableSize[]): { size: TableSize; price: number }[] {
-  return sizes.map((size) => ({ size, price: priceFor(size, adder) }));
+export function priceRange(
+  adder: number,
+  sizes: TableSize[],
+  areaCode?: string,
+): { size: TableSize; price: number }[] {
+  return sizes.map((size) => ({ size, price: priceFor(size, adder, areaCode) }));
 }
 
 export { SHIFT_Y };

@@ -247,7 +247,7 @@ export async function reserveTable(
   // Calculate price from area adder + base price for size
   const area = AREA_BY_CODE[fallback.location];
   const adder = area?.adder ?? 0;
-  const calculatedPrice = priceFor(fallback.size, adder);
+  const calculatedPrice = priceFor(fallback.size, adder, fallback.location);
 
   const updates: Row = {
     location: existing?.location || fallback.location,

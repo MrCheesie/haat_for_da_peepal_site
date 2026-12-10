@@ -30,7 +30,7 @@ export function buildViews(stalls: PublicStall[], chosenSize: TableSize | null):
       tableId: slot.tableId,
       state,
       bookedSize,
-      price: paidPrice ?? priceFor(activeSize, slot.adder),
+      price: paidPrice ?? priceFor(activeSize, slot.adder, slot.area),
       selling: record?.owner_selling_what ?? null,
     };
   });
