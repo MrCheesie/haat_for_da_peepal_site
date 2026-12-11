@@ -20,10 +20,12 @@ export const BASE_PRICES: Record<TableSize, number> = {
  * These mirror what the live NocoDB rows actually contain:
  *   - G2 (yellow): medium is ₹900, not ₹600
  *   - H1 (green):  medium is ₹850, not ₹550
+ *   - P3 (blue):   medium is ₹950, not ₹650
  */
 const AREA_PRICE_OVERRIDES: Record<string, Partial<Record<TableSize, number>>> = {
   G2: { medium: 900 },
   H1: { medium: 850 },
+  P3: { medium: 950 },
 };
 
 export function priceFor(size: TableSize, adder: number, areaCode?: string): number {

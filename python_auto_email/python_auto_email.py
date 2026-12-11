@@ -191,7 +191,7 @@ def get_email_template(title: str, content: str, contact_info: str = "") -> str:
 
 def build_reserved_email(owner_name: str, table_id: int, location: str, size: str, selling: str, price: Optional[int]) -> tuple[str, str]:
     """Build the 'space reserved' email."""
-    subject = f"Your space at Haat of the Peepal is reserved!"
+    subject = "Your space at Haat of the Peepal is reserved!"
 
     price_text = f"₹{price:,}" if price else "To be confirmed"
     size_label = {"small": "Small", "medium": "Medium", "large": "Large"}.get(size.lower(), size.capitalize())
@@ -230,7 +230,7 @@ def build_reserved_email(owner_name: str, table_id: int, location: str, size: st
 
 def build_paid_email(owner_name: str, table_id: int, location: str, size: str, selling: str, price: Optional[int]) -> tuple[str, str]:
     """Build the 'payment confirmed' email."""
-    subject = f"Payment confirmed for your Haat of the Peepal stall"
+    subject = "Payment confirmed for your Haat of the Peepal stall"
 
     price_text = f"₹{price:,}" if price else "Paid"
     size_label = {"small": "Small", "medium": "Medium", "large": "Large"}.get(size.lower(), size.capitalize())
@@ -270,9 +270,9 @@ def build_paid_email(owner_name: str, table_id: int, location: str, size: str, s
 def normalize_state(state: Any) -> str:
     """Normalize state value."""
     raw = str(state or "").strip().lower()
-    if raw.startswith("sold") or raw.startswith("bought") or raw.startswith("paid"):
+    if raw.startswith(("sold", "bought", "paid")):
         return "bought"
-    if raw.startswith("reserv") or raw.startswith("hold"):
+    if raw.startswith(("reserv", "hold")):
         return "reserved"
     return "available"
 
