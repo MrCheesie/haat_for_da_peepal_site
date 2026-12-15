@@ -6,7 +6,7 @@ import vercel from '@astrojs/vercel';
 export default defineConfig({
     site: 'https://haat-of-the-peepal.vercel.app',
     integrations: [preact()],
-    adapter: vercel(),
+    adapter: vercel({ maxDuration: 30 }),
     server: { port: 4321 },
     // Astro ignores a standalone vite.config.js, so Vite settings live here.
     // Dev-server host allow-list (needed for the serveo tunnel).

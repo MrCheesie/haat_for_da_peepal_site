@@ -273,6 +273,45 @@ img {
   padding-block: clamp(2rem, 5vw, 3.5rem) 1rem;
 }
 
+/* Database unreachable / not configured: loud enough that nobody misses it. */
+.backend-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.2rem;
+  border: 2px solid var(--berry);
+  border-left-width: 8px;
+  border-radius: var(--radius);
+  background: #fbe9ec;
+  color: var(--berry);
+  box-shadow: var(--shadow);
+}
+
+.backend-warning-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+
+.backend-warning-numbers {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.backend-warning-numbers a {
+  color: var(--berry);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.backend-warning-numbers a:hover {
+  color: var(--olive);
+}
+
 .booking-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

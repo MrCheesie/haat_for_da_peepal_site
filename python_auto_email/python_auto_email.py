@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """
 Automated email script for Haat of the Peepal.
-Fetches stall records from NocoDB and sends emails based on state:
+Fetches stall records from PocketBase (or NocoDB, see DATA_BACKEND) and sends
+emails based on state:
 - If has_owner_been_emailed is false and state is 'reserved': sends "space reserved" email
 - If state is 'bought' (paid) and has_owner_been_emailed is 'reserved': sends "payment confirmed" email
+
+Which store it reads is the same switch the website uses:
+    DATA_BACKEND=pocketbase   (default when POCKETBASE_URL + POCKETBASE_API_KEY are set)
+    DATA_BACKEND=nocodb       (legacy — the old client is still here unchanged)
 """
 
+import argparse
 import os
 import sys
 import smtplib
@@ -19,18 +25,47 @@ load_dotenv()
 
 NOCODB_URL = os.getenv("NOCODB_URL")
 NOCODB_API_TOKEN = os.getenv("NOCODB_API_TOKEN")
+POCKETBASE_URL = (os.getenv("POCKETBASE_URL") or "").strip().rstrip("/")
+POCKETBASE_API_KEY = os.getenv("POCKETBASE_API_KEY")
+POCKETBASE_COLLECTION = (os.getenv("POCKETBASE_COLLECTION") or "haat_data").strip()
 EMAIL_SENDER = os.getenv("EMAIL_SENDER")
 EMAIL_APP_PASSWORD = os.getenv("EMAIL_APP_PASSWORD")
 CC_EMAILS = [EMAIL_SENDER, "siddhanth.c@mgis.in"]
 
-if not all([NOCODB_URL, NOCODB_API_TOKEN, EMAIL_SENDER, EMAIL_APP_PASSWORD]):
-    print("Missing required environment variables")
-    sys.exit(1)
+DRY_RUN = False
+
+
+def choose_backend() -> str:
+    """Same rule as src/lib/store.ts: explicit wins, else PocketBase if ready."""
+    explicit = (os.getenv("DATA_BACKEND") or "").strip().lower()
+    if explicit in ("pocketbase", "nocodb"):
+        return explicit
+    if POCKETBASE_URL and POCKETBASE_API_KEY:
+        return "pocketbase"
+    return "nocodb"
+
+
+BACKEND = choose_backend()
+
+if BACKEND == "pocketbase":
+    if not all([POCKETBASE_URL, POCKETBASE_API_KEY, EMAIL_SENDER, EMAIL_APP_PASSWORD]):
+        print("Missing required environment variables (POCKETBASE_URL, POCKETBASE_API_KEY, EMAIL_SENDER, EMAIL_APP_PASSWORD)")
+        sys.exit(1)
+else:
+    if not all([NOCODB_URL, NOCODB_API_TOKEN, EMAIL_SENDER, EMAIL_APP_PASSWORD]):
+        print("Missing required environment variables (NOCODB_URL, NOCODB_API_TOKEN, EMAIL_SENDER, EMAIL_APP_PASSWORD)")
+        sys.exit(1)
 
 HEADERS = {
     "xc-token": NOCODB_API_TOKEN,
     "Content-Type": "application/json",
 }
+
+POCKETBASE_HEADERS = {
+    "Authorization": POCKETBASE_API_KEY or "",
+    "Content-Type": "application/json",
+}
+
 
 THEME_COLORS = {
     "olive": "#5e5c2d",
@@ -50,7 +85,7 @@ THEME_COLORS = {
 CONTACT_NUMBERS = os.getenv("CONTACT_NUMBERS", "+91 7041062902,+91 8758533647").split(",")
 
 
-def fetch_all_records() -> list[dict[str, Any]]:
+def fetch_all_records_nocodb() -> list[dict[str, Any]]:
     """Fetch all stall records from NocoDB."""
     records = []
     limit = 100
@@ -89,7 +124,62 @@ def fetch_all_records() -> list[dict[str, Any]]:
     return records
 
 
-def update_record(record_id: str, updates: Dict[str, Any]) -> bool:
+_pocketbase_collection_id: Optional[str] = None
+
+
+def pocketbase_collection_id() -> str:
+    """Resolve the collection name to its id (PocketBase's records API wants the id)."""
+    global _pocketbase_collection_id
+    if _pocketbase_collection_id:
+        return _pocketbase_collection_id
+    if POCKETBASE_COLLECTION.startswith("pbc_"):
+        _pocketbase_collection_id = POCKETBASE_COLLECTION
+        return _pocketbase_collection_id
+    response = requests.get(
+        f"{POCKETBASE_URL}/api/collections/{POCKETBASE_COLLECTION}",
+        headers=POCKETBASE_HEADERS,
+        timeout=30,
+    )
+    response.raise_for_status()
+    _pocketbase_collection_id = response.json()["id"]
+    return _pocketbase_collection_id
+
+
+def fetch_all_records_pocketbase() -> list[dict[str, Any]]:
+    """Fetch all stall records from PocketBase."""
+    collection_id = pocketbase_collection_id()
+    records: list[dict[str, Any]] = []
+    page = 1
+
+    while True:
+        response = requests.get(
+            f"{POCKETBASE_URL}/api/collections/{collection_id}/records",
+            headers=POCKETBASE_HEADERS,
+            params={"perPage": 200, "page": page},
+            timeout=60,
+        )
+        response.raise_for_status()
+        data = response.json()
+        items = data.get("items", [])
+        for item in items:
+            # PocketBase keeps its primary key at `id`, same role as NocoDB's.
+            item["_record_id"] = item.get("id")
+            records.append(item)
+        if page >= data.get("totalPages", 1) or not items:
+            break
+        page += 1
+
+    return records
+
+
+def fetch_all_records() -> list[dict[str, Any]]:
+    """Fetch all stall records from whichever store DATA_BACKEND selects."""
+    if BACKEND == "pocketbase":
+        return fetch_all_records_pocketbase()
+    return fetch_all_records_nocodb()
+
+
+def update_record_nocodb(record_id: str, updates: Dict[str, Any]) -> bool:
     """Update a record in NocoDB (v3 API format)."""
     # For v3 API, PATCH goes to base URL with id in body
     base_url = NOCODB_URL.split("/records")[0] + "/records"
@@ -103,8 +193,35 @@ def update_record(record_id: str, updates: Dict[str, Any]) -> bool:
         return False
 
 
+def update_record_pocketbase(record_id: str, updates: Dict[str, Any]) -> bool:
+    """Update a record in PocketBase by its id."""
+    collection_id = pocketbase_collection_id()
+    response = requests.patch(
+        f"{POCKETBASE_URL}/api/collections/{collection_id}/records/{record_id}",
+        headers=POCKETBASE_HEADERS,
+        json=updates,
+        timeout=60,
+    )
+    if response.ok:
+        print(f"Updated record {record_id}: {updates}")
+        return True
+    print(f"Failed to update record {record_id}: {response.text}")
+    return False
+
+
+def update_record(record_id: str, updates: Dict[str, Any]) -> bool:
+    """Update a record in whichever store DATA_BACKEND selects."""
+    if BACKEND == "pocketbase":
+        return update_record_pocketbase(record_id, updates)
+    return update_record_nocodb(record_id, updates)
+
+
+
 def send_email(to_email: str, subject: str, html_body: str, cc_emails: list[str] = None) -> bool:
     """Send an email via SMTP with optional CC."""
+    if DRY_RUN:
+        print(f"[dry-run] would send to {to_email}: {subject}")
+        return True
     try:
         msg = MIMEMultipart("alternative")
         msg["Subject"] = subject
@@ -302,8 +419,8 @@ def process_records(records: list[dict[str, Any]]) -> None:
         price = record.get("price") or record.get("Price")
         state = normalize_state(record.get("state") or record.get("State"))
         email_status = normalize_email_status(record.get("has_owner_been_emailed") or record.get("Has Owner Been Emailed"))
-        # Use the NocoDB internal record ID (v3 puts it at top level, we extracted it as _nocodb_id)
-        record_id = record.get("_nocodb_id")
+        # Use the store's internal record id (PocketBase `id`, or NocoDB's `_nocodb_id`)
+        record_id = record.get("_record_id") or record.get("_nocodb_id")
 
         if not owner_email:
             continue
@@ -314,26 +431,39 @@ def process_records(records: list[dict[str, Any]]) -> None:
         if state == "reserved" and email_status == "false":
             subject, html = build_reserved_email(owner_name, table_id, location, size, selling, price)
             if send_email(owner_email, subject, html, CC_EMAILS):
-                if record_id:
+                if record_id and not DRY_RUN:
                     update_record(str(record_id), {"has_owner_been_emailed": "reserved"})
 
         # Case 2: Paid/bought and email status is 'reserved' (sent reserved email but not paid email)
         elif state == "bought" and email_status == "reserved":
             subject, html = build_paid_email(owner_name, table_id, location, size, selling, price)
             if send_email(owner_email, subject, html, CC_EMAILS):
-                if record_id:
+                if record_id and not DRY_RUN:
                     update_record(str(record_id), {"has_owner_been_emailed": "paid"})
 
         # Case 3: Paid/bought but never got reserved email (email_status is false)
         elif state == "bought" and email_status == "false":
             subject, html = build_paid_email(owner_name, table_id, location, size, selling, price)
             if send_email(owner_email, subject, html, CC_EMAILS):
-                if record_id:
+                if record_id and not DRY_RUN:
                     update_record(str(record_id), {"has_owner_been_emailed": "paid"})
 
 
 def main():
-    print("Fetching records from NocoDB...")
+    global DRY_RUN
+
+    parser = argparse.ArgumentParser(description="Send Haat of the Peepal booking emails.")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="report which emails would be sent, without sending or updating anything",
+    )
+    args = parser.parse_args()
+    DRY_RUN = args.dry_run
+
+    if DRY_RUN:
+        print("[dry-run] no emails will be sent and no records will be changed")
+    print(f"Fetching records from {'PocketBase' if BACKEND == 'pocketbase' else 'NocoDB'}...")
     records = fetch_all_records()
     print(f"Fetched {len(records)} records")
 

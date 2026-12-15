@@ -1,6 +1,8 @@
 /**
  * Shared site details.
  */
+
+/** The only number shown on the site, including the warning banner. */
 export const CONTACT_NUMBERS = ['+91 8758533647'];
 
 export const CONTACT_NUMBERS_LABEL = 'Siddhant Chawla, Grade 9 Initiator';

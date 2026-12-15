@@ -11,3 +11,5 @@ AGENTS.md
 
 python_auto_email/.venv
 python_auto_email/src/python_auto_email/
+nocodb_export.json
+__pycache__/

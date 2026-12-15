@@ -3,7 +3,8 @@
 The site for **Haat of the Peepal**, a student-run fair at MGIS. Visitors pick a table on an
 interactive map of the fairgrounds, see the price for every area, and reserve a spot.
 
-Built with Astro + Preact, hosted on Vercel, with NocoDB as the database.
+Built with Astro + Preact, hosted on Vercel. Stalls live in **PocketBase**; the older NocoDB client
+is still in the repo and can be switched back on with one environment variable (see below).
 
 ## Run it
 
@@ -15,7 +16,7 @@ npm run check    # typecheck
 ```
 
 With no environment variables set the site runs on **demo data**: the map is fully interactive and
-bookings are kept in memory, so you can build and test before NocoDB exists. The map shows a small
+bookings are kept in memory, so you can build and test before a database exists. The map shows a small
 "Demo data" note in that mode.
 
 ## Environment variables
@@ -24,17 +25,40 @@ Copy `.env.example` to `.env` and fill in:
 
 | Variable                 | Purpose                                                          |
 | ------------------------ | ---------------------------------------------------------------- |
-| `NOCODB_URL`             | URL you're on in NocoDB, e.g. `https://app.nocodb.com/api/v3/data/<baseId>/<tableId>/records`. A v2 table URL or a bare instance URL also work. |
-| `NOCODB_API_TOKEN`       | **Required.** NocoDB → Account Settings → Tokens                 |
+| `DATA_BACKEND`           | `pocketbase` (default) or `nocodb` — which store to read/write    |
+| `POCKETBASE_URL`         | **Required** for PocketBase. Instance root, e.g. `https://pb.example.com` |
+| `POCKETBASE_API_KEY`     | **Required** for PocketBase. Superuser token → Settings → Tokens  |
+| `POCKETBASE_COLLECTION`  | Collection holding the stalls. Default `haat_data`                |
+| `NOCODB_URL`             | Only for `DATA_BACKEND=nocodb`: URL you're on in NocoDB, e.g. `https://app.nocodb.com/api/v3/data/<baseId>/<tableId>/records`. A v2 table URL or a bare instance URL also work. |
+| `NOCODB_API_TOKEN`       | Only for `DATA_BACKEND=nocodb`. NocoDB → Account Settings → Tokens |
 | `NOCODB_TABLE_ID`        | Only needed if the URL above doesn't already contain the table id |
 | `PUBLIC_CONTACT_NUMBERS` | Optional. Phone numbers for the payment notice, comma separated   |
 
 These are **server-only** except `PUBLIC_CONTACT_NUMBERS`, and are read at request time by the API
-routes. On Vercel, add the same four under *Project → Settings → Environment Variables* and
+routes. On Vercel, add the same values under *Project → Settings → Environment Variables* and
 redeploy. Nothing secret is shipped to the browser: the API returns only table id, area, size,
 state and selling description — never owner contact details.
 
-## NocoDB table
+### Switching back to NocoDB
+
+The site talks to the database through `src/lib/store.ts`, which picks `src/lib/pocketbase.ts` or
+`src/lib/nocodb.ts` based on `DATA_BACKEND`. The NocoDB client is untouched and still works —
+set `DATA_BACKEND=nocodb` with the NocoDB variables filled in and everything reverts. Nothing else
+needs to change.
+
+### Moving the data across
+
+`scripts/upload_to_pocketbase.py` (needs `pip install requests`) copies `nocodb_export.json` into
+PocketBase, upserting on `table_id`, so it is safe to re-run:
+
+```bash
+python3 scripts/upload_to_pocketbase.py --dry-run   # report only
+python3 scripts/upload_to_pocketbase.py             # create/update rows
+```
+
+## Stall table
+
+One row per bookable table, with these columns (same shape on PocketBase and NocoDB):
 
 One row per bookable table, with these columns:
 

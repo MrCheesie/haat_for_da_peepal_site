@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { configHint, isConfigured, reserveTable, StallTakenError, listRecords } from '../../lib/nocodb';
+import { backend, configHint, isConfigured, reserveTable, StallTakenError } from '../../lib/store';
 import { demoReserve } from '../../lib/demo';
 import { SLOTS } from '../../lib/map';
 import type { BookingRequest, TableSize } from '../../lib/types';
@@ -72,17 +72,15 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   }
 
   try {
-    const existing = (await listRecords()).find((record) => record.table_id === tableId);
-    if (existing && existing.state !== 'available') {
-      return Response.json({ error: 'That table is already taken. Pick another one.' }, { status: 409 });
-    }
+    // `reserveTable` re-reads the row and rejects anything not available, so a
+    // separate full-table read here would only add a round trip.
     await reserveTable(booking, { size: booking.size, location: slot.area });
     return Response.json({ ok: true, table_id: tableId });
   } catch (error) {
     if (error instanceof StallTakenError) {
       return Response.json({ error: 'That table was just taken. Pick another one.' }, { status: 409 });
     }
-    console.error('[api/reserve] NocoDB write failed', error);
+    console.error(`[api/reserve] ${backend} write failed`, error);
     return Response.json(
       { error: 'We could not hold that table. Please try again or contact us.' },
       { status: 502 },

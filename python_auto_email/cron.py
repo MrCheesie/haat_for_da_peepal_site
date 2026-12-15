@@ -14,6 +14,26 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 STATUS_FILE = os.path.join(SCRIPT_DIR, 'status.json')
 EMAIL_SCRIPT = os.path.join(SCRIPT_DIR, 'python_auto_email.py')
 
+# The cron job needs the project venv (requests, python-dotenv). Rather than
+# asking whoever runs it to `source .venv/bin/activate` first, re-exec into the
+# venv's interpreter when we were started with a different one.
+VENV_PYTHON = os.path.join(SCRIPT_DIR, '.venv', 'bin', 'python')
+
+
+def ensure_venv_interpreter() -> None:
+    """Re-exec this script under python_auto_email/.venv/bin/python."""
+    if not os.path.exists(VENV_PYTHON):
+        return
+    if os.path.realpath(sys.executable) == os.path.realpath(VENV_PYTHON):
+        return
+    print(f"Switching to the project venv: {VENV_PYTHON}", flush=True)
+    # execv replaces this process, so the loop and its child both run in the venv.
+    os.execv(VENV_PYTHON, [VENV_PYTHON, os.path.abspath(__file__), *sys.argv[1:]])
+
+
+ensure_venv_interpreter()
+
+
 
 def read_previous_status():
     """Read previous status to accumulate email count."""

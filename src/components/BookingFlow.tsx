@@ -20,7 +20,7 @@ type Status = 'idle' | 'loading' | 'error';
 export default function BookingFlow({ contactNumbers, contactNumbersLabel, contactEmails }: Props) {
   const [stalls, setStalls] = useState<PublicStall[]>([]);
   const [status, setStatus] = useState<Status>('loading');
-  const [demo, setDemo] = useState(false);
+  const [backendDown, setBackendDown] = useState(false);
   const [email, setEmail] = useState('');
   const [size, setSize] = useState<TableSize | null>(null);
   const [selected, setSelected] = useState<SlotView | null>(null);
@@ -48,9 +48,11 @@ export default function BookingFlow({ contactNumbers, contactNumbersLabel, conta
       const data = await response.json();
       if (!response.ok) throw new Error(data?.error ?? 'The map could not be loaded.');
       setStalls(data.stalls as PublicStall[]);
-      setDemo(data.source === 'demo');
+      // Demo data means no database behind the site, so bookings are not real.
+      setBackendDown(data.source === 'demo');
       setStatus('idle');
     } catch (error) {
+      setBackendDown(true);
       setMessage(error instanceof Error ? error.message : 'The map could not be loaded.');
       setStatus('error');
     }
@@ -120,6 +122,7 @@ export default function BookingFlow({ contactNumbers, contactNumbersLabel, conta
         }),
       });
       const data = await response.json();
+      if (response.status >= 500) setBackendDown(true);
       if (!response.ok) throw new Error(data?.error ?? 'That did not go through.');
       setConfirmed({
         tableId: selected.tableId,
@@ -141,8 +144,30 @@ export default function BookingFlow({ contactNumbers, contactNumbersLabel, conta
     ? views.filter((view) => view.slot.area === selected.slot.area)
     : [];
 
+  // Shown whenever the database is unreachable or missing: the map may be
+  // stale, so people are told to ring the organisers instead of trusting it.
+  const warning = backendDown || status === 'error';
+
   return (
     <section class="booking" id="book">
+      {warning && (
+        <div class="backend-warning" role="alert">
+          <p class="backend-warning-title">
+            WARNING: We might be out of space! Act quickly!
+          </p>
+          <p class="backend-warning-numbers">
+            Call or WhatsApp to check:{' '}
+            {contactNumbers.map((number, index) => (
+              <span key={number}>
+                {index > 0 ? (index === contactNumbers.length - 1 ? ' or ' : ', ') : ''}
+                <a href={`https://wa.me/${number.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
+                  {number}
+                </a>
+              </span>
+            ))}
+          </p>
+        </div>
+      )}
       <div class="booking-steps">
         <div class={`step ${emailOk ? 'is-done' : 'is-active'}`}>
           <span class="step-index">1</span>
@@ -242,7 +267,6 @@ export default function BookingFlow({ contactNumbers, contactNumbersLabel, conta
               <AcBadge />
               Has A/C
             </span>
-            {demo && <span class="legend-item legend-demo">Demo data — connect NocoDB to go live</span>}
           </div>
 
           <div class="panel" ref={panelRef} aria-live="polite">

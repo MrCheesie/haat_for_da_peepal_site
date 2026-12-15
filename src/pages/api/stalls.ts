@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { configHint, isConfigured, listRecords, toPublic, targetInfo } from '../../lib/nocodb';
+import { backend, configHint, isConfigured, listRecords, toPublic, targetInfo } from '../../lib/store';
 import { demoStalls } from '../../lib/demo';
 
 export const prerender = false;
@@ -16,11 +16,11 @@ export const GET: APIRoute = async () => {
     const target = targetInfo();
     console.info(`[api/stalls] read ${records.length} rows from ${target?.mode} table ${target?.tableId}`);
     return Response.json(
-      { source: 'nocodb', stalls: records.filter((r) => r.table_id > 0).map(toPublic) },
+      { source: backend, stalls: records.filter((r) => r.table_id > 0).map(toPublic) },
       { headers: { 'cache-control': 'no-store' } },
     );
   } catch (error) {
-    console.error('[api/stalls] NocoDB read failed', error);
+    console.error(`[api/stalls] ${backend} read failed`, error);
     return Response.json(
       { error: 'The stall map is unavailable right now. Please try again in a minute.' },
       { status: 502 },

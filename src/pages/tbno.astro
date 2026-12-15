@@ -1,23 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
 import AdminMap from '../components/AdminMap';
-import { isConfigured, listRecords } from '../lib/nocodb';
+import { backendLabel, isConfigured, listRecords } from '../lib/store';
 import { demoRecords } from '../lib/demo';
 import type { StallRecord } from '../lib/types';
 
 export const prerender = false;
 
 let rows: StallRecord[] = [];
-let source: 'nocodb' | 'demo' = 'demo';
+let source: 'database' | 'demo' = 'demo';
 let warning = '';
 
 if (isConfigured) {
   try {
     rows = await listRecords();
-    source = 'nocodb';
+    source = 'database';
   } catch (error) {
-    console.error('[tbno] NocoDB read failed', error);
-    warning = 'NocoDB could not be read, so this is demo data.';
+    console.error('[tbno] database read failed', error);
+    warning = `${backendLabel} could not be read, so this is demo data.`;
   }
 }
 
@@ -37,7 +37,7 @@ const counts = rows.reduce(
     <header class="admin-header">
       <h1>Table Numbers</h1>
       <p class="admin-subtitle">
-        Hover a table to preview it, click to pin the details. Data: {source === 'nocodb' ? 'NocoDB' : 'demo'} ·
+        Hover a table to preview it, click to pin the details. Data: {source === 'database' ? backendLabel : 'demo'} ·
         {counts.available ?? 0} available ·
         {counts.reserved ?? 0} reserved ·
         {counts.bought ?? 0} sold
