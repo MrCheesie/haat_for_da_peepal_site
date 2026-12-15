@@ -1,0 +1,510 @@
+---
+/**
+ * PocketBase record editor — a small, self-contained frontend so a few trusted
+ * people can fix bookings without a superuser account.
+ *
+ * It talks to PocketBase directly from the browser with a *regular* `users`
+ * login. That only works because the `haat_data` collection's rules allow
+ * authenticated users (see the "Access" section of README.md), and because
+ * public sign-up on `users` is closed — accounts are created in the PocketBase
+ * admin UI by whoever holds the superuser password.
+ *
+ * The page is static and holds no secrets: the PocketBase URL below is public
+ * (it is the same instance the site's API talks to), and the token only lives
+ * in sessionStorage for the tab's lifetime.
+ */
+const pbUrl = (import.meta.env.POCKETBASE_URL ?? '').trim().replace(/\/+$/, '');
+const collection = (import.meta.env.POCKETBASE_COLLECTION ?? 'haat_data').trim();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Haat of the Peepal — stall editor</title>
+    <style is:global>
+      :root {
+        --bg: #0f1115;
+        --panel: #171a21;
+        --border: #2a303c;
+        --text: #e6e9ef;
+        --muted: #9aa3b2;
+        --accent: #4f8cff;
+        --accent-hover: #3b76e8;
+        --danger: #e5484d;
+        --ok: #30a46c;
+      }
+      * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+      body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+      .container { max-width: 1200px; margin: 0 auto; }
+      .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 18px; }
+      h1 { margin: 0 0 6px; font-size: 1.35rem; }
+      .muted { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+      label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+      input {
+        width: 100%; padding: 8px 10px; border-radius: 6px;
+        border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      }
+      button {
+        padding: 8px 14px; border-radius: 6px; border: 1px solid transparent;
+        background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
+      }
+      button:hover { background: var(--accent-hover); }
+      button.secondary { background: transparent; border-color: var(--border); color: var(--text); }
+      button.secondary:hover { background: rgba(255,255,255,0.05); }
+      button.danger { background: var(--danger); }
+      button.small { padding: 5px 10px; font-size: 0.82rem; }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+      .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+      table { width: 100%; border-collapse: collapse; min-width: 640px; }
+      th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; font-size: 0.88rem; }
+      th { background: #1e232d; color: var(--muted); font-weight: 600; position: sticky; top: 0; }
+      td input[type="text"] { padding: 6px 8px; font-size: 0.86rem; }
+      td input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+      .actions { display: flex; gap: 6px; white-space: nowrap; }
+      #status { margin-top: 10px; font-size: 0.88rem; min-height: 1.2em; }
+      .ok { color: var(--ok); }
+      .err { color: var(--danger); }
+      .hidden { display: none; }
+      .new-row-box { border-top: 1px dashed var(--border); margin-top: 16px; padding-top: 16px; }
+      .hint { font-size: 0.82rem; color: var(--muted); margin: 8px 0 0; }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="app" data-pb-url={pbUrl} data-collection={collection}>
+      <!-- LOGIN CARD -->
+      <div id="loginCard" class="card">
+        <h1>Stall editor login</h1>
+        <p class="muted">
+          Sign in with the PocketBase account the organisers made for you. This is not a superuser
+          account — it can only touch the stall table.
+        </p>
+        <form id="loginForm" class="grid">
+          <div>
+            <label for="pbUrl">PocketBase URL</label>
+            <input id="pbUrl" type="url" required placeholder="https://your-instance.example.com" />
+          </div>
+          <div>
+            <label for="collectionName">Collection Name</label>
+            <input id="collectionName" type="text" required value={collection} />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="username" required placeholder="you@example.com" />
+          </div>
+          <div>
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" required placeholder="••••••••••" />
+          </div>
+          <div style="grid-column: 1 / -1; display: flex; gap: 10px; align-items: center;">
+            <button type="submit">Log In</button>
+            <span id="loginStatus" class="muted"></span>
+          </div>
+        </form>
+      </div>
+
+      <!-- EDITOR CARD -->
+      <div id="editorCard" class="card hidden">
+        <div class="toolbar">
+          <div>
+            <h1 id="editorTitle">Records</h1>
+            <p id="userInfo" class="muted" style="margin: 0;"></p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button id="refreshBtn" class="secondary" type="button">Reload</button>
+            <button id="logoutBtn" class="secondary" type="button">Log Out</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="new-row-box">
+          <h2 style="font-size: 1rem; margin: 0 0 10px;">Add New Record</h2>
+          <div id="newRowFields" class="grid" style="margin-bottom: 10px;"></div>
+          <button id="createBtn" type="button">Create Record</button>
+          <p class="hint">
+            `table_id` must match a table on the map, and each one should appear only once.
+          </p>
+        </div>
+
+        <div id="status"></div>
+      </div>
+    </div>
+
+    <script is:inline>
+      const SYSTEM_FIELDS = new Set(['id', 'collectionId', 'collectionName', 'created', 'updated']);
+
+      /** Used only when the collection is empty, so a first row can still be added. */
+      const FALLBACK_FIELDS = {
+        table_id: 'number',
+        location: 'string',
+        size: 'number',
+        price: 'number',
+        state: 'string',
+        owner_name: 'string',
+        owner_email: 'string',
+        owner_contact_number: 'string',
+        owner_selling_what: 'string',
+        owner_selling_what_detailed: 'string',
+        has_owner_been_emailed: 'string',
+      };
+
+      const app = document.getElementById('app');
+      const CONFIGURED_URL = app.dataset.pbUrl || '';
+      const CONFIGURED_COLLECTION = app.dataset.collection || 'haat_data';
+      const STORAGE_KEY = 'haat-editor-session';
+
+      let state = {
+        pbUrl: '',
+        collection: '',
+        token: '',
+        user: null,
+        records: [],
+        fields: [],
+        fieldTypes: {},
+      };
+
+      const loginCard = document.getElementById('loginCard');
+      const editorCard = document.getElementById('editorCard');
+      const loginForm = document.getElementById('loginForm');
+      const loginStatus = document.getElementById('loginStatus');
+      const statusEl = document.getElementById('status');
+
+      document.getElementById('pbUrl').value = CONFIGURED_URL;
+      document.getElementById('collectionName').value = CONFIGURED_COLLECTION;
+
+      function setStatus(msg, isError = false) {
+        statusEl.textContent = msg;
+        statusEl.className = isError ? 'err' : 'ok';
+      }
+
+      function authHeaders() {
+        return {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${state.token}`,
+        };
+      }
+
+      function saveSession() {
+        try {
+          sessionStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              pbUrl: state.pbUrl,
+              collection: state.collection,
+              token: state.token,
+              user: state.user,
+            }),
+          );
+        } catch {
+          /* private mode — just skip persistence */
+        }
+      }
+
+      function clearSession() {
+        try {
+          sessionStorage.removeItem(STORAGE_KEY);
+        } catch {
+          /* ignore */
+        }
+      }
+
+      function showEditor() {
+        loginCard.classList.add('hidden');
+        editorCard.classList.remove('hidden');
+        document.getElementById('editorTitle').textContent = `Collection: ${state.collection}`;
+        document.getElementById('userInfo').textContent = state.user
+          ? `Signed in as ${state.user.email} (${state.user.id})`
+          : '';
+      }
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginStatus.textContent = 'Signing in...';
+        loginStatus.className = 'muted';
+
+        const pbUrl = document.getElementById('pbUrl').value.trim().replace(/\/+$/, '');
+        const collection = document.getElementById('collectionName').value.trim();
+        const identity = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        try {
+          // Regular 'users' auth collection (NOT _superusers)
+          const res = await fetch(`${pbUrl}/api/collections/users/auth-with-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identity, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || `Login failed (${res.status})`);
+
+          state.pbUrl = pbUrl;
+          state.collection = collection;
+          state.token = data.token;
+          state.user = data.record;
+
+          saveSession();
+          showEditor();
+          document.getElementById('password').value = '';
+          await loadRecords();
+        } catch (err) {
+          loginStatus.textContent = err.message;
+          loginStatus.className = 'err';
+        }
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        state = { pbUrl: '', collection: '', token: '', user: null, records: [], fields: [], fieldTypes: {} };
+        clearSession();
+        editorCard.classList.add('hidden');
+        loginCard.classList.remove('hidden');
+        loginStatus.textContent = '';
+        document.getElementById('password').value = '';
+      });
+
+      document.getElementById('refreshBtn').addEventListener('click', loadRecords);
+
+      async function loadRecords() {
+        setStatus('Loading records...');
+        try {
+          const url = `${state.pbUrl}/api/collections/${encodeURIComponent(state.collection)}/records?perPage=500&sort=table_id`;
+          const res = await fetch(url, { headers: authHeaders() });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || `Failed to load (${res.status})`);
+
+          state.records = data.items || [];
+          detectFields(state.records);
+          renderTable();
+          renderNewRowForm();
+          const total = typeof data.totalItems === 'number' ? data.totalItems : state.records.length;
+          setStatus(`Loaded ${state.records.length} of ${total} record(s).`);
+        } catch (err) {
+          setStatus(err.message, true);
+        }
+      }
+
+      function detectFields(records) {
+        const seen = new Set();
+        state.fieldTypes = {};
+
+        for (const rec of records) {
+          for (const [k, v] of Object.entries(rec)) {
+            if (SYSTEM_FIELDS.has(k)) continue;
+            seen.add(k);
+            if (typeof v === 'boolean') {
+              state.fieldTypes[k] = 'boolean';
+            } else if (!state.fieldTypes[k]) {
+              state.fieldTypes[k] = typeof v === 'number' ? 'number' : 'string';
+            }
+          }
+        }
+
+        if (!seen.size) {
+          for (const [k, type] of Object.entries(FALLBACK_FIELDS)) {
+            seen.add(k);
+            state.fieldTypes[k] = type;
+          }
+        }
+
+        state.fields = Array.from(seen);
+      }
+
+      function renderTable() {
+        const thead = document.getElementById('tableHead');
+        const tbody = document.getElementById('tableBody');
+
+        if (!state.fields.length) {
+          thead.innerHTML = '<tr><th>Info</th></tr>';
+          tbody.innerHTML = '<tr><td>No editable fields detected yet. Add a record below to start.</td></tr>';
+          return;
+        }
+
+        thead.innerHTML = `
+          <tr>
+            <th>id</th>
+            ${state.fields.map((f) => `<th>${escapeHtml(f)}</th>`).join('')}
+            <th>Actions</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = state.records
+          .map((rec, idx) => {
+            const cells = state.fields
+              .map((field) => {
+                const val = rec[field];
+                if (state.fieldTypes[field] === 'boolean') {
+                  return `<td><input type="checkbox" data-row="${idx}" data-field="${escapeAttr(field)}" ${val ? 'checked' : ''} /></td>`;
+                }
+                return `<td><input type="text" data-row="${idx}" data-field="${escapeAttr(field)}" value="${escapeAttr(val ?? '')}" /></td>`;
+              })
+              .join('');
+
+            return `
+              <tr>
+                <td style="color: var(--muted); font-family: monospace;">${escapeHtml(rec.id)}</td>
+                ${cells}
+                <td class="actions">
+                  <button class="small" onclick="saveRow(${idx})">Save</button>
+                  <button class="small danger" onclick="deleteRow(${idx})">Delete</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      function readRowInputs(rowIdx) {
+        const payload = {};
+        const inputs = document.querySelectorAll(`[data-row="${rowIdx}"]`);
+        inputs.forEach((el) => {
+          const field = el.getAttribute('data-field');
+          if (el.type === 'checkbox') {
+            payload[field] = el.checked;
+          } else if (state.fieldTypes[field] === 'number') {
+            payload[field] = el.value === '' ? null : Number(el.value);
+          } else {
+            payload[field] = el.value;
+          }
+        });
+        return payload;
+      }
+
+      window.saveRow = async function (rowIdx) {
+        const rec = state.records[rowIdx];
+        if (!rec) return;
+        const payload = readRowInputs(rowIdx);
+
+        try {
+          const res = await fetch(
+            `${state.pbUrl}/api/collections/${encodeURIComponent(state.collection)}/records/${rec.id}`,
+            {
+              method: 'PATCH',
+              headers: authHeaders(),
+              body: JSON.stringify(payload),
+            },
+          );
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || `Update failed (${res.status})`);
+          state.records[rowIdx] = data;
+          setStatus(`Saved record ${rec.id}.`);
+        } catch (err) {
+          setStatus(err.message, true);
+        }
+      };
+
+      window.deleteRow = async function (rowIdx) {
+        const rec = state.records[rowIdx];
+        if (!rec) return;
+        if (!confirm(`Delete record ${rec.id} (table ${rec.table_id})?`)) return;
+
+        try {
+          const res = await fetch(
+            `${state.pbUrl}/api/collections/${encodeURIComponent(state.collection)}/records/${rec.id}`,
+            { method: 'DELETE', headers: authHeaders() },
+          );
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(data.message || `Delete failed (${res.status})`);
+          }
+          setStatus(`Deleted record ${rec.id}.`);
+          await loadRecords();
+        } catch (err) {
+          setStatus(err.message, true);
+        }
+      };
+
+      function renderNewRowForm() {
+        const container = document.getElementById('newRowFields');
+        container.innerHTML = state.fields
+          .map((field) => {
+            if (state.fieldTypes[field] === 'boolean') {
+              return `
+                <div>
+                  <label for="new_${escapeAttr(field)}">${escapeHtml(field)}</label>
+                  <input id="new_${escapeAttr(field)}" data-new-field="${escapeAttr(field)}" type="checkbox" />
+                </div>
+              `;
+            }
+            return `
+              <div>
+                <label for="new_${escapeAttr(field)}">${escapeHtml(field)}</label>
+                <input id="new_${escapeAttr(field)}" data-new-field="${escapeAttr(field)}" type="text" />
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      document.getElementById('createBtn').addEventListener('click', async () => {
+        const payload = {};
+        document.querySelectorAll('[data-new-field]').forEach((el) => {
+          const field = el.getAttribute('data-new-field');
+          if (el.type === 'checkbox') {
+            payload[field] = el.checked;
+          } else if (state.fieldTypes[field] === 'number') {
+            payload[field] = el.value === '' ? null : Number(el.value);
+          } else {
+            payload[field] = el.value;
+          }
+        });
+
+        try {
+          const res = await fetch(
+            `${state.pbUrl}/api/collections/${encodeURIComponent(state.collection)}/records`,
+            {
+              method: 'POST',
+              headers: authHeaders(),
+              body: JSON.stringify(payload),
+            },
+          );
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || `Create failed (${res.status})`);
+          setStatus(`Created record ${data.id}.`);
+          await loadRecords();
+        } catch (err) {
+          setStatus(err.message, true);
+        }
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, '&#39;');
+      }
+
+      // Resume the tab's session, if any, so a reload does not force a re-login.
+      (async function restore() {
+        let saved = null;
+        try {
+          saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null');
+        } catch {
+          saved = null;
+        }
+        if (!saved || !saved.token || !saved.pbUrl) return;
+
+        state.pbUrl = saved.pbUrl;
+        state.collection = saved.collection || CONFIGURED_COLLECTION;
+        state.token = saved.token;
+        state.user = saved.user || null;
+        document.getElementById('pbUrl').value = state.pbUrl;
+        document.getElementById('collectionName').value = state.collection;
+        showEditor();
+        await loadRecords();
+      })();
+    </script>
+  </body>
+</html>

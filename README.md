@@ -56,11 +56,28 @@ python3 scripts/upload_to_pocketbase.py --dry-run   # report only
 python3 scripts/upload_to_pocketbase.py             # create/update rows
 ```
 
+## Editing records without a superuser
+
+`/manage` is a small standalone editor (dark UI, no site chrome) so a couple of trusted people can
+fix rows during the fair without superuser access. It logs in against the PocketBase `users`
+collection and talks to PocketBase straight from the browser.
+
+Access is controlled entirely by collection rules:
+
+| Collection  | Rule                                        | Why |
+| ----------- | ------------------------------------------- | --- |
+| `users`     | `createRule = null`                         | No public sign-up. Accounts are created by a superuser in `/_/` → users.
+| `haat_data` | list/view/create/update/delete = `@request.auth.id != ""` | Any signed-in editor can read and fix stalls. Superusers bypass rules, so the site's own API keeps working.
+
+To add an editor: open `/_/`, go to **users**, create a record with an email + password, and send
+them `/manage`. They sign in, fix the row, and the map picks it up on next load (the site reads
+`/api/stalls` with `no-store`).
+
+Delete the account afterwards if you like — the page is useless without one.
+
 ## Stall table
 
 One row per bookable table, with these columns (same shape on PocketBase and NocoDB):
-
-One row per bookable table, with these columns:
 
 | Column                  | Type                                                                 |
 | ----------------------- | -------------------------------------------------------------------- |

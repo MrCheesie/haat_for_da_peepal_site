@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Page not found — Haat of the Peepal"
+  description="We couldn't find that page. Head back to the stall map to see what's still available."
+>
+  <section class="page">
+    <div class="narrow">
+      <p class="eyebrow">404 · Not on the map</p>
+      <h1>This spot is empty.</h1>
+      <p>
+        We looked under every peepal leaf and couldn't find that page. It may have moved, or the link
+        was mistyped — all the stalls are still on the <a href="/">map</a>.
+      </p>
+      <div class="not-found-actions">
+        <a class="primary-button" href="/">Back to the map</a>
+        <a class="ghost-button" href="/help">Visit Help</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .not-found-actions a {
+    display: inline-block;
+    text-decoration: none;
+  }
+
+  .not-found-actions a.primary-button {
+    color: #fdf7e6;
+  }
+
+  .not-found-actions a.primary-button:hover {
+    color: #fdf7e6;
+  }
+</style>
