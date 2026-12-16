@@ -4,6 +4,7 @@ import { AcBadge } from './AcMarker';
 import { buildViews, type SlotView } from '../lib/layout';
 import { AREA_BY_CODE } from '../lib/map';
 import { formatINR, SIZE_LABELS } from '../lib/pricing';
+import { LARGE_SOLD_OUT_NOTE, LARGE_TABLES_SOLD_OUT } from '../config';
 import type { PublicStall, TableSize } from '../lib/types';
 
 interface Props {
@@ -63,6 +64,7 @@ export default function BookingFlow({ contactNumbers, contactNumbersLabel, conta
   }, []);
 
   function chooseSize(next: TableSize) {
+    if (next === 'large' && LARGE_TABLES_SOLD_OUT) return;
     setSize(next);
     setSelected(null);
     setConfirmed(null);
@@ -193,22 +195,32 @@ export default function BookingFlow({ contactNumbers, contactNumbersLabel, conta
           <span class="step-index">2</span>
           <div class="step-body">
             <span class="step-title">Table size</span>
-            <p class="step-note">Pick small, medium, or big — any free spot fits your choice.</p>
+            <p class="step-note">
+              {LARGE_TABLES_SOLD_OUT
+                ? 'Pick small or medium — every big table is taken.'
+                : 'Pick small, medium, or big — any free spot fits your choice.'}
+            </p>
             <p class="step-note muted">Pricing is based on the location you select.</p>
             <div class="size-row">
-              {SIZES.map((option) => (
-                <button
-                  type="button"
-                  key={option}
-                  class={`size-button ${size === option ? 'is-chosen' : ''}`}
-                  onClick={() => chooseSize(option)}
-                  disabled={!emailOk}
-                  aria-pressed={size === option}
-                >
-                  <strong>{SIZE_LABELS[option]}</strong>
-                </button>
-              ))}
+              {SIZES.map((option) => {
+                const soldOut = option === 'large' && LARGE_TABLES_SOLD_OUT;
+                return (
+                  <button
+                    type="button"
+                    key={option}
+                    class={`size-button ${size === option ? 'is-chosen' : ''} ${soldOut ? 'is-sold-out' : ''}`}
+                    onClick={() => chooseSize(option)}
+                    disabled={!emailOk || soldOut}
+                    aria-pressed={size === option}
+                    aria-disabled={soldOut || undefined}
+                  >
+                    <strong>{SIZE_LABELS[option]}</strong>
+                    {soldOut && <span>Sold out</span>}
+                  </button>
+                );
+              })}
             </div>
+            {LARGE_TABLES_SOLD_OUT && <p class="size-note">{LARGE_SOLD_OUT_NOTE}</p>}
             {!emailOk && <p class="step-note muted">Enter your email to unlock sizes.</p>}
           </div>
         </div>

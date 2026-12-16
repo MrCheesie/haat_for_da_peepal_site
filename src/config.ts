@@ -9,6 +9,15 @@ export const CONTACT_NUMBERS_LABEL = 'Siddhant Chawla, Grade 9 Initiator';
 
 export const CONTACT_EMAILS = ['alrisdotbot@gmail.com', 'alrisdhanwani@gmail.com'];
 
+/**
+ * Big tables are gone. Flip this back to `false` if more become available: the
+ * size picker disables "Big table", marks it sold out, and shows the note below.
+ */
+export const LARGE_TABLES_SOLD_OUT = true;
+
+export const LARGE_SOLD_OUT_NOTE =
+  'If you need a big table, you can book 2 small tables or 2 medium tables next to each other.';
+
 export const WHEN_WHERE = {
   date: '24 December',
   time: '3:00 pm onwards',

@@ -447,6 +447,30 @@ input:focus {
   opacity: 0.55;
 }
 
+/* Big tables are gone: keep the card readable instead of dimming it away. */
+.size-button.is-sold-out:disabled {
+  opacity: 1;
+  border-style: dashed;
+  background: #f7f2e0;
+}
+
+.size-button.is-sold-out strong {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+.size-button.is-sold-out span {
+  color: var(--berry);
+  font-weight: 700;
+}
+
+.size-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--berry);
+}
+
 .field-error {
   color: var(--berry);
   font-size: 0.85rem;
