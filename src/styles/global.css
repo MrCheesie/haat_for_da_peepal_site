@@ -236,6 +236,55 @@ img {
   background: var(--olive-soft);
 }
 
+.hero-closed-badge {
+  display: inline-block;
+  margin: 1.25rem 0 0;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--berry);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+/* Date, time and location: prominent enough to spot at a glance. */
+.event-highlight {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--marigold);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.event-highlight-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.event-highlight-label {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--olive-soft);
+}
+
+.event-highlight-value {
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--olive);
+}
+
 .hero-art {
   position: relative;
   border-radius: 26px 26px 26px 60px;
@@ -271,6 +320,28 @@ img {
 
 .booking {
   padding-block: clamp(2rem, 5vw, 3.5rem) 1rem;
+}
+
+.booking-closed {
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--marigold);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.booking-closed h2 {
+  margin-bottom: 0.5rem;
+}
+
+.booking-closed-note {
+  color: var(--ink-soft);
+  margin-bottom: 0.5rem;
+}
+
+.booking-closed .payment-notice {
+  margin-top: 1rem;
 }
 
 /* Database unreachable / not configured: loud enough that nobody misses it. */
@@ -1323,6 +1394,10 @@ input:focus {
 }
 
 @media (max-width: 560px) {
+  .event-highlight {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
   .site-nav {
     gap: 0.9rem;
     font-size: 0.85rem;

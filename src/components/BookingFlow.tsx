@@ -4,7 +4,12 @@ import { AcBadge } from './AcMarker';
 import { buildViews, type SlotView } from '../lib/layout';
 import { AREA_BY_CODE } from '../lib/map';
 import { formatINR, SIZE_LABELS } from '../lib/pricing';
-import { LARGE_SOLD_OUT_NOTE, LARGE_TABLES_SOLD_OUT } from '../config';
+import {
+  LARGE_SOLD_OUT_NOTE,
+  LARGE_TABLES_SOLD_OUT,
+  REGISTRATIONS_CLOSED,
+  WHEN_WHERE,
+} from '../config';
 import type { PublicStall, TableSize } from '../lib/types';
 
 interface Props {
@@ -60,7 +65,7 @@ export default function BookingFlow({ contactNumbers, contactNumbersLabel, conta
   }
 
   useEffect(() => {
-    load();
+    if (!REGISTRATIONS_CLOSED) load();
   }, []);
 
   function chooseSize(next: TableSize) {
@@ -149,6 +154,23 @@ export default function BookingFlow({ contactNumbers, contactNumbersLabel, conta
   // Shown whenever the database is unreachable or missing: the map may be
   // stale, so people are told to ring the organisers instead of trusting it.
   const warning = backendDown || status === 'error';
+
+  if (REGISTRATIONS_CLOSED) {
+    return (
+      <section class="booking" id="book">
+        <div class="booking-closed" role="status">
+          <p class="eyebrow">Table registrations</p>
+          <h2>Table registrations are closed</h2>
+          <p class="booking-closed-note">
+            Thank you to everyone who booked a table. Come along on {WHEN_WHERE.date},{' '}
+            {WHEN_WHERE.time} at {WHEN_WHERE.place} and see what everyone is selling.
+          </p>
+          <WhenWhere />
+          <PaymentNotice numbers={contactNumbers} numbersLabel={contactNumbersLabel} emails={contactEmails} />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section class="booking" id="book">
@@ -465,6 +487,25 @@ function AreaPanel({
           usually the last to go.
         </p>
       )}
+    </div>
+  );
+}
+
+function WhenWhere() {
+  return (
+    <div class="event-highlight" aria-label="Date, time and location">
+      <div class="event-highlight-item">
+        <span class="event-highlight-label">Date</span>
+        <strong class="event-highlight-value">{WHEN_WHERE.date}</strong>
+      </div>
+      <div class="event-highlight-item">
+        <span class="event-highlight-label">Time</span>
+        <strong class="event-highlight-value">{WHEN_WHERE.time}</strong>
+      </div>
+      <div class="event-highlight-item">
+        <span class="event-highlight-label">Location</span>
+        <strong class="event-highlight-value">{WHEN_WHERE.place}</strong>
+      </div>
     </div>
   );
 }

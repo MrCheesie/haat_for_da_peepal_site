@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { REGISTRATIONS_CLOSED, WHEN_WHERE } from '../config';
 ---
 
 <Base
@@ -52,9 +53,16 @@ import Base from '../layouts/Base.astro';
         </article>
         <article class="card">
           <h3>How to take part</h3>
-          <p>
-            <a href="/#book">Book a table on the map</a>, or come along and wander the stalls.
-          </p>
+          {REGISTRATIONS_CLOSED ? (
+            <p>
+              Table registrations are closed. Come along on {WHEN_WHERE.date}, {WHEN_WHERE.time} at{' '}
+              {WHEN_WHERE.place} and wander the stalls.
+            </p>
+          ) : (
+            <p>
+              <a href="/#book">Book a table on the map</a>, or come along and wander the stalls.
+            </p>
+          )}
         </article>
       </div>
     </div>

@@ -1,6 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CONTACT_EMAILS, CONTACT_NUMBERS, CONTACT_NUMBERS_LABEL } from '../config';
+import {
+  CONTACT_NUMBERS,
+  CONTACT_NUMBERS_LABEL,
+  REGISTRATIONS_CLOSED,
+  WHEN_WHERE,
+} from '../config';
 ---
 
 <Base
@@ -12,9 +17,24 @@ import { CONTACT_EMAILS, CONTACT_NUMBERS, CONTACT_NUMBERS_LABEL } from '../confi
       <p class="eyebrow">Help</p>
       <h1>Questions, answered</h1>
       <p class="lede">
-        Everything about booking a table, paying for it, and what happens if plans change. If your
-        question isn't here, the numbers and emails at the bottom reach a real person.
+        {REGISTRATIONS_CLOSED
+          ? 'Table registrations are closed. Here is when and where the haat is, and who to reach if you have a question.'
+          : "Everything about booking a table, paying for it, and what happens if plans change. If your question isn't here, the numbers and emails at the bottom reach a real person."}
       </p>
+      <div class="event-highlight" aria-label="Date, time and location">
+        <div class="event-highlight-item">
+          <span class="event-highlight-label">Date</span>
+          <strong class="event-highlight-value">{WHEN_WHERE.date}</strong>
+        </div>
+        <div class="event-highlight-item">
+          <span class="event-highlight-label">Time</span>
+          <strong class="event-highlight-value">{WHEN_WHERE.time}</strong>
+        </div>
+        <div class="event-highlight-item">
+          <span class="event-highlight-label">Location</span>
+          <strong class="event-highlight-value">{WHEN_WHERE.place}</strong>
+        </div>
+      </div>
 
       <!--
       <div class="faq">

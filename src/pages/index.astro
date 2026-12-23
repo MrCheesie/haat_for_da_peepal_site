@@ -1,11 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import BookingFlow from '../components/BookingFlow.tsx';
-import { CONTACT_EMAILS, CONTACT_NUMBERS, CONTACT_NUMBERS_LABEL, SITE, WHEN_WHERE } from '../config';
+import {
+  CONTACT_EMAILS,
+  CONTACT_NUMBERS,
+  CONTACT_NUMBERS_LABEL,
+  REGISTRATIONS_CLOSED,
+  SITE,
+  WHEN_WHERE,
+} from '../config';
 ---
 
 <Base
-  title="Haat of the Peepal — book a table at the MGIS fair"
+  title="Haat of the Peepal — the MGIS student fair"
   description={SITE.tagline}
 >
   <section class="hero">
@@ -14,13 +21,26 @@ import { CONTACT_EMAILS, CONTACT_NUMBERS, CONTACT_NUMBERS_LABEL, SITE, WHEN_WHER
         <p class="eyebrow">MGIS · student-run fair</p>
         <h1><a href="/why-haat">Haat</a> of the Peepal</h1>
         <p class="hero-lede">
-          One tree, one afternoon, and a whole school's worth of stalls. Book a table on our map,
-          sell what you make, and help us raise the money to redesign a space at school.
+          {REGISTRATIONS_CLOSED
+            ? "One tree, one afternoon, and a whole school's worth of stalls. Table registrations are closed — come along, wander the stalls, and help us raise the money to redesign a space at school."
+            : "One tree, one afternoon, and a whole school's worth of stalls. Book a table on our map, sell what you make, and help us raise the money to redesign a space at school."}
         </p>
-        <div class="hero-meta">
-          <span>{WHEN_WHERE.date} · {WHEN_WHERE.time}</span>
-          <span>{WHEN_WHERE.place}</span>
-          <span>Tables from ₹550</span>
+        {REGISTRATIONS_CLOSED && (
+          <p class="hero-closed-badge">Table registrations are closed</p>
+        )}
+        <div class="event-highlight" aria-label="Date, time and location">
+          <div class="event-highlight-item">
+            <span class="event-highlight-label">Date</span>
+            <strong class="event-highlight-value">{WHEN_WHERE.date}</strong>
+          </div>
+          <div class="event-highlight-item">
+            <span class="event-highlight-label">Time</span>
+            <strong class="event-highlight-value">{WHEN_WHERE.time}</strong>
+          </div>
+          <div class="event-highlight-item">
+            <span class="event-highlight-label">Location</span>
+            <strong class="event-highlight-value">{WHEN_WHERE.place}</strong>
+          </div>
         </div>
       </div>
       <div class="hero-art hero-art--logo">
@@ -44,9 +64,9 @@ import { CONTACT_EMAILS, CONTACT_NUMBERS, CONTACT_NUMBERS_LABEL, SITE, WHEN_WHER
     />
     <noscript>
       <p class="map-status">
-        The map needs JavaScript. Write to
-        <a href={`mailto:${CONTACT_EMAILS[0]}`}>{CONTACT_EMAILS[0]}</a> and we'll hold a table
-        for you.
+        {REGISTRATIONS_CLOSED
+          ? `Table registrations are closed. Come along on ${WHEN_WHERE.date}, ${WHEN_WHERE.time} at ${WHEN_WHERE.place}.`
+          : `The map needs JavaScript. Write to ${CONTACT_EMAILS[0]} and we'll hold a table for you.`}
       </p>
     </noscript>
   </div>

@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { backend, configHint, isConfigured, reserveTable, StallTakenError } from '../../lib/store';
+import { REGISTRATIONS_CLOSED } from '../../config';
 import { demoReserve } from '../../lib/demo';
 import { SLOTS } from '../../lib/map';
 import type { BookingRequest, TableSize } from '../../lib/types';
@@ -26,6 +27,12 @@ function clean(value: unknown, max: number): string {
 }
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
+  if (REGISTRATIONS_CLOSED) {
+    return Response.json(
+      { error: 'Table registrations are closed. See you at the haat!' },
+      { status: 403 },
+    );
+  }
   const ip = clientAddress ?? 'unknown';
   if (tooManyAttempts(ip)) {
     return Response.json({ error: 'Too many attempts. Please try again in a minute.' }, { status: 429 });

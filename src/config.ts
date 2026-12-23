@@ -18,6 +18,12 @@ export const LARGE_TABLES_SOLD_OUT = true;
 export const LARGE_SOLD_OUT_NOTE =
   'If you need a big table, you can book 2 small tables or 2 medium tables next to each other.';
 
+/**
+ * Table registrations are closed for this year's fair. Flip this back to
+ * `false` to reopen the booking flow (the API also rejects bookings while true).
+ */
+export const REGISTRATIONS_CLOSED = true;
+
 export const WHEN_WHERE = {
   date: '24 December',
   time: '3:00 pm onwards',
